@@ -20,24 +20,30 @@ function keyHasScope(scopes: string[] | null | undefined, required: string): boo
   return (scopes ?? []).includes(required)
 }
 
-export async function verifyWorkspaceApiKeyForWorkspace(
-  authorization: string | string[] | undefined,
-  workspaceId: string,
-  requiredScope?: string,
-): Promise<boolean> {
-  const token = parseBearerToken(authorization)
-  if (!token || !isWorkspaceApiKeyFormat(token)) return false
+export type ResolvedWorkspaceApiKey = {
+  keyId: string
+  workspaceId: string
+}
 
+export async function resolveWorkspaceApiKey(
+  authorization: string | string[] | undefined,
+  requiredScope?: string,
+): Promise<ResolvedWorkspaceApiKey | null> {
+  const token = parseBearerToken(authorization)
+  if (!token || !isWorkspaceApiKeyFormat(token)) return null
+
+  const prefix = token.slice(0, 20)
   const rows = await db
     .select({
       id: workspaceApiKeys.id,
+      workspaceId: workspaceApiKeys.workspaceId,
       keyHash: workspaceApiKeys.keyHash,
       scopes: workspaceApiKeys.scopes,
     })
     .from(workspaceApiKeys)
     .where(
       and(
-        eq(workspaceApiKeys.workspaceId, workspaceId),
+        eq(workspaceApiKeys.keyPrefix, prefix),
         isNull(workspaceApiKeys.revokedAt),
       ),
     )
@@ -51,10 +57,19 @@ export async function verifyWorkspaceApiKeyForWorkspace(
       .set({ lastUsedAt: new Date() })
       .where(eq(workspaceApiKeys.id, row.id))
 
-    return true
+    return { keyId: row.id, workspaceId: row.workspaceId }
   }
 
-  return false
+  return null
+}
+
+export async function verifyWorkspaceApiKeyForWorkspace(
+  authorization: string | string[] | undefined,
+  workspaceId: string,
+  requiredScope?: string,
+): Promise<boolean> {
+  const resolved = await resolveWorkspaceApiKey(authorization, requiredScope)
+  return resolved?.workspaceId === workspaceId
 }
 
 export async function verifyWorkspaceApiKeyForLandingPage(
