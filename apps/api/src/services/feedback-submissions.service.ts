@@ -152,22 +152,13 @@ export function mapFeedbackEventRow(
   }
 }
 
-async function queryFeedbackEvents(input: {
-  workspaceId: string
+export function buildFeedbackEventsQuery(input: {
   since: Date | null
   cursor: CursorPayload | null
-  fetchLimit: number
-}): Promise<FeedbackEventRow[]> {
-  if (shouldSkipClickHouse()) return []
-
-  const ch = getClickHouseClient()
-  const params: Record<string, unknown> = {
-    wid: input.workspaceId,
-    lim: input.fetchLimit,
-  }
-
+}): { query: string; params: Record<string, unknown> } {
+  const params: Record<string, unknown> = {}
   const filters: string[] = [
-    'workspace_id = toUUID({wid:String})',
+    'tenant_workspace_id = {wid:String}',
     `event_name IN ('form_submit', 'form_success')`,
     `created_at >= now64(3, 'UTC') - toIntervalDay(180)`,
   ]
@@ -191,27 +182,55 @@ async function queryFeedbackEvents(input: {
     )`)
   }
 
-  try {
-    const res = await ch.query({
-      format: 'JSON',
-      query_params: params,
-      query: `
+  const query = `
       SELECT
         event_id,
         session_id,
         user_id,
         event_name,
         properties,
-        toString(created_at) AS created_at
+        toString(created_at) AS created_at_str
       FROM ${CLICKHOUSE_EVENTS_TABLE}
       WHERE ${filters.join('\n        AND ')}
       ORDER BY created_at ASC, event_id ASC
       LIMIT {lim:UInt32}
-    `,
+    `
+
+  return { query, params }
+}
+
+async function queryFeedbackEvents(input: {
+  workspaceId: string
+  since: Date | null
+  cursor: CursorPayload | null
+  fetchLimit: number
+}): Promise<FeedbackEventRow[]> {
+  if (shouldSkipClickHouse()) return []
+
+  const ch = getClickHouseClient()
+  const built = buildFeedbackEventsQuery({
+    since: input.since,
+    cursor: input.cursor,
+  })
+  const params: Record<string, unknown> = {
+    // API keys are scoped to the team workspace. In events_raw that is
+    // tenant_workspace_id; workspace_id is the landing-page id.
+    wid: input.workspaceId,
+    lim: input.fetchLimit,
+    ...built.params,
+  }
+
+  try {
+    const res = await ch.query({
+      format: 'JSON',
+      query_params: params,
+      query: built.query,
     })
 
     const rows =
-      ((await res.json()) as CHJson<FeedbackEventRow>).data ?? []
+      ((await res.json()) as CHJson<
+        FeedbackEventRow & { created_at_str?: string }
+      >).data ?? []
     noteClickHouseSuccess()
     return rows.map((row) => ({
       event_id: String(row.event_id ?? ''),
@@ -219,7 +238,7 @@ async function queryFeedbackEvents(input: {
       user_id: String(row.user_id ?? ''),
       event_name: String(row.event_name ?? ''),
       properties: String(row.properties ?? ''),
-      created_at: String(row.created_at ?? ''),
+      created_at: String(row.created_at_str ?? row.created_at ?? ''),
     }))
   } catch (err) {
     noteClickHouseFailure()
