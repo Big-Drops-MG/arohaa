@@ -13,6 +13,7 @@ import { sessionTokenRoutes } from './routes/session-token.js'
 import { sdkConfigRoutes } from './routes/sdk-config.js'
 import { healthRoutes } from './routes/health.js'
 import { warehouseRoutes } from './routes/warehouse.js'
+import { feedbackSubmissionsRoutes } from './routes/feedback-submissions.js'
 import { devRoutes } from './routes/dev.js'
 import { analyticsRoutes } from './routes/analytics.js'
 import { segmentRoutes } from './routes/segments.js'
@@ -265,6 +266,7 @@ server.register(segmentRoutes)
 server.register(webPushRoutes)
 server.register(healthRoutes)
 server.register(warehouseRoutes)
+server.register(feedbackSubmissionsRoutes)
 if (isDev) {
   server.register(devRoutes)
 }
