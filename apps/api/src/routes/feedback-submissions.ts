@@ -58,7 +58,14 @@ export async function feedbackSubmissionsRoutes(app: FastifyInstance) {
         return reply.send(result)
       } catch (err) {
         request.log.error({ err }, 'feedback-submissions list failed')
-        return reply.code(503).send({ error: 'Feedback store unavailable' })
+        const detail =
+          err instanceof Error
+            ? err.message.replace(/\s+/g, ' ').slice(0, 240)
+            : 'unknown'
+        return reply.code(503).send({
+          error: 'Feedback store unavailable',
+          detail,
+        })
       }
     },
   )

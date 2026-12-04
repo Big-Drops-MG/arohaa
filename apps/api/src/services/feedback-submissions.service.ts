@@ -1,5 +1,7 @@
 import {
-  getAnalyticsClickHouseClient,
+  getClickHouseClient,
+  noteClickHouseFailure,
+  noteClickHouseSuccess,
   shouldSkipClickHouse,
 } from './clickhouse.service.js'
 import { CLICKHOUSE_EVENTS_TABLE } from '../lib/clickhouse-events-table.js'
@@ -158,16 +160,16 @@ async function queryFeedbackEvents(input: {
 }): Promise<FeedbackEventRow[]> {
   if (shouldSkipClickHouse()) return []
 
-  const ch = getAnalyticsClickHouseClient()
+  const ch = getClickHouseClient()
   const params: Record<string, unknown> = {
     wid: input.workspaceId,
     lim: input.fetchLimit,
   }
 
   const filters: string[] = [
-    'workspace_id = {wid:UUID}',
+    'workspace_id = toUUID({wid:String})',
     `event_name IN ('form_submit', 'form_success')`,
-    `created_at >= now() - INTERVAL 180 DAY`,
+    `created_at >= now64(3, 'UTC') - toIntervalDay(180)`,
   ]
 
   if (input.since) {
@@ -189,10 +191,11 @@ async function queryFeedbackEvents(input: {
     )`)
   }
 
-  const res = await ch.query({
-    format: 'JSON',
-    query_params: params,
-    query: `
+  try {
+    const res = await ch.query({
+      format: 'JSON',
+      query_params: params,
+      query: `
       SELECT
         event_id,
         session_id,
@@ -205,18 +208,23 @@ async function queryFeedbackEvents(input: {
       ORDER BY created_at ASC, event_id ASC
       LIMIT {lim:UInt32}
     `,
-  })
+    })
 
-  return (
-    ((await res.json()) as CHJson<FeedbackEventRow>).data ?? []
-  ).map((row) => ({
-    event_id: String(row.event_id ?? ''),
-    session_id: String(row.session_id ?? ''),
-    user_id: String(row.user_id ?? ''),
-    event_name: String(row.event_name ?? ''),
-    properties: String(row.properties ?? ''),
-    created_at: String(row.created_at ?? ''),
-  }))
+    const rows =
+      ((await res.json()) as CHJson<FeedbackEventRow>).data ?? []
+    noteClickHouseSuccess()
+    return rows.map((row) => ({
+      event_id: String(row.event_id ?? ''),
+      session_id: String(row.session_id ?? ''),
+      user_id: String(row.user_id ?? ''),
+      event_name: String(row.event_name ?? ''),
+      properties: String(row.properties ?? ''),
+      created_at: String(row.created_at ?? ''),
+    }))
+  } catch (err) {
+    noteClickHouseFailure()
+    throw err
+  }
 }
 
 export async function listFeedbackSubmissions(
