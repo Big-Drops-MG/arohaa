@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildFeedbackEventsQuery,
   decodeFeedbackCursor,
   mapFeedbackEventRow,
 } from './feedback-submissions.service.js'
@@ -64,6 +65,17 @@ describe('mapFeedbackEventRow', () => {
         created_at: '2026-12-04T12:00:00.000Z',
       }),
     ).toBeNull()
+  })
+})
+
+describe('buildFeedbackEventsQuery', () => {
+  it('scopes by tenant_workspace_id and avoids created_at String alias clash', () => {
+    const { query } = buildFeedbackEventsQuery({ since: null, cursor: null })
+    expect(query).toContain('tenant_workspace_id = {wid:String}')
+    expect(query).toContain('toString(created_at) AS created_at_str')
+    expect(query).toContain('ORDER BY created_at ASC, event_id ASC')
+    expect(query).not.toMatch(/toString\(created_at\)\s+AS created_at\b/)
+    expect(query).not.toMatch(/(?<!tenant_)workspace_id\s*=/)
   })
 })
 
