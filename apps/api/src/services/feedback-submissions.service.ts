@@ -1,5 +1,5 @@
 import {
-  getClickHouseClient,
+  getAnalyticsClickHouseClient,
   shouldSkipClickHouse,
 } from './clickhouse.service.js'
 import { CLICKHOUSE_EVENTS_TABLE } from '../lib/clickhouse-events-table.js'
@@ -158,7 +158,7 @@ async function queryFeedbackEvents(input: {
 }): Promise<FeedbackEventRow[]> {
   if (shouldSkipClickHouse()) return []
 
-  const ch = getClickHouseClient()
+  const ch = getAnalyticsClickHouseClient()
   const params: Record<string, unknown> = {
     wid: input.workspaceId,
     lim: input.fetchLimit,
