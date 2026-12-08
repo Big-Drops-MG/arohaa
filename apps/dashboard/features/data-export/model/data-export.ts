@@ -34,8 +34,17 @@ export type LeadCallReportStatus = {
   contacted: boolean
   duplicate: boolean
   transferred: boolean
+  duration15m: boolean
+  duration20m: boolean
   disposition: string
   sid: string
+}
+
+export function isEpicCallLead(
+  callReport: LeadCallReportStatus | null | undefined
+): boolean {
+  if (!callReport) return false
+  return Boolean(callReport.duration15m || callReport.duration20m)
 }
 
 export type LeadTier = "premium" | "standard"

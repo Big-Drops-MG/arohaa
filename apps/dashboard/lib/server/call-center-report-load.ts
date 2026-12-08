@@ -54,6 +54,8 @@ function betterCallReportStatus(
     contacted: current.contacted || next.contacted,
     duplicate: current.duplicate || next.duplicate,
     transferred: current.transferred || next.transferred,
+    duration15m: current.duration15m || next.duration15m,
+    duration20m: current.duration20m || next.duration20m,
     disposition: next.disposition || current.disposition,
     sid: next.sid || current.sid,
   }
@@ -64,12 +66,16 @@ function callReportStatusFromOutcome(row: {
   ccContacted: boolean
   duplicate: boolean
   ccTransferred: boolean
+  duration15m: boolean
+  duration20m: boolean
   ccDisposition: string
 }): LeadCallReportStatus {
   return {
     contacted: Boolean(row.ccContacted),
     duplicate: Boolean(row.duplicate),
     transferred: Boolean(row.ccTransferred),
+    duration15m: Boolean(row.duration15m),
+    duration20m: Boolean(row.duration20m),
     disposition: row.ccDisposition || "",
     sid: normalizeCallCenterSid(row.sid),
   }
@@ -109,6 +115,8 @@ export async function attachCallReportStatusToLeads(
         ccContacted: callCenterLeadOutcomes.ccContacted,
         duplicate: callCenterLeadOutcomes.duplicate,
         ccTransferred: callCenterLeadOutcomes.ccTransferred,
+        duration15m: callCenterLeadOutcomes.duration15m,
+        duration20m: callCenterLeadOutcomes.duration20m,
         ccDisposition: callCenterLeadOutcomes.ccDisposition,
       })
       .from(callCenterLeadOutcomes)

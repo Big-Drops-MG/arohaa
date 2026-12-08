@@ -111,6 +111,8 @@ function mapLeadCallReport(raw: unknown): DataExportLeadRow["callReport"] {
     contacted: Boolean(row.contacted ?? row.ccContacted),
     duplicate: Boolean(row.duplicate),
     transferred: Boolean(row.transferred ?? row.ccTransferred),
+    duration15m: Boolean(row.duration15m),
+    duration20m: Boolean(row.duration20m),
     disposition: String(row.disposition ?? row.ccDisposition ?? ""),
     sid: String(row.sid ?? ""),
   }

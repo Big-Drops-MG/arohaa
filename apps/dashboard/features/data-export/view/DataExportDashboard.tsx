@@ -13,6 +13,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { getDataExportEmptyDashboardData } from "@/features/data-export/controller/data-export-empty-data"
 import {
   DATA_EXPORT_PAGE_SIZE,
+  isEpicCallLead,
   type DataExportDashboardData,
   type DataExportLeadRow,
 } from "@/features/data-export/model/data-export"
@@ -405,6 +406,9 @@ export function DataExportDashboard({
   function leadRowToneClass(lead: DataExportLeadRow): string {
     const report = lead.callReport
     if (!report) return "border-b border-border last:border-b-0"
+    if (isEpicCallLead(report)) {
+      return "border-b border-border last:border-b-0 bg-purple-50 hover:bg-purple-50/80"
+    }
     if (report.duplicate && report.contacted) {
       return "border-b border-border last:border-b-0 bg-emerald-50/90 shadow-[inset_4px_0_0_0_rgba(245,158,11,0.9)] hover:bg-emerald-50"
     }
@@ -456,6 +460,13 @@ export function DataExportDashboard({
                   aria-hidden
                 />
                 Duplicate
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="inline-block size-2.5 rounded-sm bg-purple-200 ring-1 ring-purple-300"
+                  aria-hidden
+                />
+                Epic (15m+/20m+)
               </span>
             </p>
           </div>
@@ -538,7 +549,14 @@ export function DataExportDashboard({
                         <LeadRiskBadge fraud={lead.fraud} />
                       </td>
                       <td className={tdClassName}>
-                        {lead.leadTier === "premium" ? (
+                        {isEpicCallLead(lead.callReport) ? (
+                          <span
+                            className="rounded-md bg-purple-100 px-1.5 py-0.5 text-[11px] font-medium text-purple-800"
+                            title="Call center report: 15m+ or 20m+ call duration"
+                          >
+                            Epic
+                          </span>
+                        ) : lead.leadTier === "premium" ? (
                           <span
                             className="rounded-md bg-violet-100 px-1.5 py-0.5 text-[11px] font-medium text-violet-800"
                             title="Submitted form, homeowner, currently insured, 2+ vehicles, and not flagged as fraud"
@@ -564,8 +582,14 @@ export function DataExportDashboard({
                                 Dupe
                               </span>
                             ) : null}
+                            {isEpicCallLead(lead.callReport) ? (
+                              <span className="rounded-md bg-purple-100 px-1.5 py-0.5 text-[11px] font-medium text-purple-800">
+                                Epic
+                              </span>
+                            ) : null}
                             {!lead.callReport.contacted &&
-                            !lead.callReport.duplicate ? (
+                            !lead.callReport.duplicate &&
+                            !isEpicCallLead(lead.callReport) ? (
                               <span className="text-muted-foreground">—</span>
                             ) : null}
                           </div>
