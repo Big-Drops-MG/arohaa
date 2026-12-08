@@ -6,7 +6,7 @@ import {
 } from "./form-field-tracking"
 import { KEYS, RE, TOKENS } from "./field-tokens"
 
-const SKIP_KEY_RE =
+const PHONE_KEY_RE =
   /^(phone|mobile|tel|cell|telephone|phone_number|phonenumber|mobile_number)$/i
 
 const EMAIL_KEY_RE = RE.emailKey
@@ -70,7 +70,7 @@ function isPhoneField(
   const placeholder = (el.getAttribute("placeholder") || "").trim()
   const blob = `${name} ${placeholder} ${classNameOf(el)}`
 
-  if (SKIP_KEY_RE.test(name)) return true
+  if (PHONE_KEY_RE.test(name)) return true
   if (/phone|mobile|cell/i.test(blob) && !/consent|type/i.test(blob)) return true
   const ac = el.getAttribute("autocomplete")?.toLowerCase() ?? ""
   if (ac.includes("tel") || ac.includes("phone")) return true
@@ -261,7 +261,11 @@ function resolveChoiceFieldKey(el: Element, value: string): string {
     el.closest("[data-arohaa-field]")?.getAttribute("data-arohaa-field")?.trim() ||
     el.closest("[name]")?.getAttribute("name")?.trim() ||
     ""
-  if (explicit && !SKIP_KEY_RE.test(explicit) && !NOISE_KEY_RE.test(explicit)) {
+  if (
+    explicit &&
+    !PHONE_KEY_RE.test(explicit) &&
+    !NOISE_KEY_RE.test(explicit)
+  ) {
     return explicit
   }
 
@@ -292,7 +296,7 @@ function storeChoice(key: string, value: string): void {
     clearSiblingOptionKeys(nextKey)
   }
   if (!isPlausibleChoiceValue(nextKey, nextValue)) return
-  if (SKIP_KEY_RE.test(nextKey) || NOISE_KEY_RE.test(nextKey)) return
+  if (PHONE_KEY_RE.test(nextKey) || NOISE_KEY_RE.test(nextKey)) return
   if (lockedKeys.has(nextKey) && !isContactAddress(nextValue)) return
   storeField(nextKey, nextValue)
 }
@@ -379,17 +383,9 @@ function trackOpaqueFieldFocus(el: Element): void {
   }
   if (el instanceof HTMLInputElement && isSkippedInputType(el)) return
   if (isTrustedFormFieldKey(fieldKey(el))) return
-  if (isPhoneField(el)) {
-    const phoneKey = fieldKey(el) || "phone"
-    if (!phoneKey || NOISE_KEY_RE.test(phoneKey) || focusedKeys.has(phoneKey)) {
-      return
-    }
-    focusedKeys.add(phoneKey)
-    track("form_field_focus", { fieldName: phoneKey })
-    return
-  }
-  const key = fieldKey(el)
-  if (!key || SKIP_KEY_RE.test(key) || NOISE_KEY_RE.test(key)) return
+  let key = fieldKey(el)
+  if (isPhoneField(el) && !key) key = "phone"
+  if (!key || NOISE_KEY_RE.test(key)) return
   if (focusedKeys.has(key)) return
   focusedKeys.add(key)
   track("form_field_focus", { fieldName: key })
@@ -406,9 +402,9 @@ function ingestField(el: Element): void {
     return
   }
   if (el instanceof HTMLInputElement && isSkippedInputType(el)) return
-  if (isPhoneField(el)) return
   let key = fieldKey(el)
-  if (!key || SKIP_KEY_RE.test(key) || NOISE_KEY_RE.test(key)) return
+  if (isPhoneField(el) && !key) key = "phone"
+  if (!key || NOISE_KEY_RE.test(key)) return
   let value = readValue(el)
   if (!value) {
     if (

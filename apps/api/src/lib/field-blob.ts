@@ -193,15 +193,28 @@ export function materializeOpaqueProps(
   if (typeof blob === 'string' && blob.length > 0) {
     const fields = decryptFieldBlob(blob)
     if (fields) {
-      next.fields = stripPhoneFields(fields)
+      next.fields = fields
     }
+  }
+  // Fold any leftover top-level phone keys into fields; keep them out of
+  // plaintext sibling props.
+  const folded: Record<string, string> = {
+    ...((next.fields as Record<string, string> | undefined) ?? {}),
   }
   for (const key of Object.keys(next)) {
     if (key === 'fields') continue
-    if (isPhoneFieldKey(key)) {
-      delete next[key]
+    if (!isPhoneFieldKey(key)) continue
+    const value = next[key]
+    if (
+      typeof value === 'string' ||
+      typeof value === 'number' ||
+      typeof value === 'boolean'
+    ) {
+      folded[key] = String(value)
     }
+    delete next[key]
   }
+  if (Object.keys(folded).length > 0) next.fields = folded
   return next
 }
 
@@ -220,28 +233,36 @@ export function sealPropsForStorage(
   delete next[OPAQUE_PROP_KEY]
   delete next.fields
 
+  const fromTopLevel: Record<string, string> = {}
   for (const key of Object.keys(next)) {
-    if (isPhoneFieldKey(key)) {
-      delete next[key]
+    if (!isPhoneFieldKey(key)) continue
+    const value = next[key]
+    if (
+      typeof value === 'string' ||
+      typeof value === 'number' ||
+      typeof value === 'boolean'
+    ) {
+      fromTopLevel[key] = String(value)
     }
+    delete next[key]
   }
 
   const merged: Record<string, string> = {
     ...(fromBlob ?? {}),
     ...(fromFields ?? {}),
+    ...fromTopLevel,
   }
-  const stripped = stripPhoneFields(merged)
-  if (Object.keys(stripped).length === 0) {
+  if (Object.keys(merged).length === 0) {
     if (existingBlob && !fromBlob && !fromFields) {
       next[OPAQUE_PROP_KEY] = existingBlob
     }
     return next
   }
 
-  const sealed = encryptFieldBlob(stripped)
+  const sealed = encryptFieldBlob(merged)
   if (sealed) {
     next[OPAQUE_PROP_KEY] = sealed
-  } else if (existingBlob && !fromFields) {
+  } else if (existingBlob && !fromFields && Object.keys(fromTopLevel).length === 0) {
     next[OPAQUE_PROP_KEY] = existingBlob
   }
   return next

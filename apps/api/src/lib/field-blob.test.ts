@@ -25,7 +25,7 @@ describe('field-blob sealPropsForStorage', () => {
     else process.env.AROHAA_INTERNAL_API_SECRET = prevSecret
   })
 
-  it('stores lead fields only as encrypted _k', () => {
+  it('stores lead fields only as encrypted _k including phone', () => {
     const sealed = sealPropsForStorage({
       fields: { email: 'a@b.com', phone: '5551234567', city: 'Austin' },
       stepIndex: 2,
@@ -38,7 +38,26 @@ describe('field-blob sealPropsForStorage', () => {
     expect(sealed.phone).toBeUndefined()
 
     const roundTrip = materializeOpaqueProps(sealed)
-    expect(roundTrip.fields).toEqual({ email: 'a@b.com', city: 'Austin' })
+    expect(roundTrip.fields).toEqual({
+      email: 'a@b.com',
+      phone: '5551234567',
+      city: 'Austin',
+    })
+    expect(decryptFieldBlob(sealed._k as string)).toMatchObject({
+      phone: '5551234567',
+    })
+  })
+
+  it('folds top-level phone keys into encrypted _k', () => {
+    const sealed = sealPropsForStorage({
+      phone: '5125550199',
+      fields: { email: 'a@b.com' },
+    })
+    expect(sealed.phone).toBeUndefined()
+    expect(decryptFieldBlob(sealed._k as string)).toMatchObject({
+      email: 'a@b.com',
+      phone: '5125550199',
+    })
   })
 
   it('keeps an existing _k blob encrypted at rest', () => {
