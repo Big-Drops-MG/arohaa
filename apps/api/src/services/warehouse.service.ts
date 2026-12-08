@@ -4,7 +4,7 @@ import {
 } from '../lib/analytics-cache.js'
 import { CLICKHOUSE_EVENTS_TABLE } from '../lib/clickhouse-events-table.js'
 import {
-  fieldsWithoutReserved,
+  fieldsForDashboardDisplay,
   normalizeLeadFields,
   pickLeadEmail,
   pickLeadZip,
@@ -876,7 +876,7 @@ function leadRowFromSignal(
     trustedFormUrl,
     trustedFormEvidenceTier: trustedFormUrl ? 'url_present' : 'missing',
     formSubmitted: row.formSubmitted,
-    fields: fieldsWithoutReserved(fields),
+    fields: fieldsForDashboardDisplay(fields),
     fraud,
     relatedCount: 0,
   }
@@ -986,7 +986,7 @@ async function buildShortcutLeads(
         formSubmitted: Boolean(meta?.submittedAt),
         usedCopy: flag.usedCopy,
         usedPaste: flag.usedPaste,
-        fields: fieldsWithoutReserved(fields),
+        fields: fieldsForDashboardDisplay(fields),
         fraud: assessmentByKey.get(key) ?? null,
         relatedCount: 0,
       })

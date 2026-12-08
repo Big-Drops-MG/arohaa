@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  fieldsForDashboardDisplay,
   fieldsWithoutReserved,
   isDisplayableLead,
   normalizeLeadFields,
@@ -88,6 +89,25 @@ describe('normalizeLeadFields', () => {
         }),
       ),
     ).toEqual({
+      homeowner: 'Yes',
+    })
+  })
+
+  it('keeps phone for export payloads but hides it from dashboard display', () => {
+    const fields = normalizeLeadFields({
+      phone: '5125550199',
+      mobile_number: '5125550188',
+      city: 'Austin',
+      homeowner: 'Yes',
+    })
+    expect(fieldsWithoutReserved(fields)).toMatchObject({
+      phone: '5125550199',
+      mobile_number: '5125550188',
+      city: 'Austin',
+      homeowner: 'Yes',
+    })
+    expect(fieldsForDashboardDisplay(fields)).toEqual({
+      city: 'Austin',
       homeowner: 'Yes',
     })
   })

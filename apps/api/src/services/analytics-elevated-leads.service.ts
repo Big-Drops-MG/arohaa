@@ -18,7 +18,7 @@ import {
 } from '../lib/analytics-range.js'
 import { CLICKHOUSE_EVENTS_TABLE } from '../lib/clickhouse-events-table.js'
 import {
-  fieldsWithoutReserved,
+  fieldsForDashboardDisplay,
   isDisplayableLead,
   normalizeLeadFields,
   pickLeadEmail,
@@ -229,7 +229,7 @@ export function toElevatedFunnelLead(row: RawLeadSessionRow): FunnelLeadRow {
     trustedFormUrl: pickTrustedFormUrl(rawFields),
     formSubmitted,
     returnCount: 0,
-    fields: fieldsWithoutReserved(fields),
+    fields: fieldsForDashboardDisplay(fields),
     leadTier: resolveLeadTier(row.lead_tier, fields, { formSubmitted }),
     fraud: unavailableFraud(),
     behavior: null,

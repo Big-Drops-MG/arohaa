@@ -36,6 +36,27 @@ describe('mapFeedbackEventRow', () => {
     })
   })
 
+  it('includes real phone numbers in export answers', () => {
+    const item = mapFeedbackEventRow({
+      event_id: 'evt_phone',
+      session_id: 'sess_phone',
+      user_id: 'user_phone',
+      event_name: 'form_success',
+      properties: JSON.stringify({
+        email: 'phone@example.com',
+        phone: '5125550199',
+        city: 'Austin',
+      }),
+      created_at: '2026-12-04T12:00:00.000Z',
+    })
+
+    expect(item?.answers).toMatchObject({
+      email: 'phone@example.com',
+      phone: '5125550199',
+      city: 'Austin',
+    })
+  })
+
   it('falls back to session-based submission_id and user id only', () => {
     const item = mapFeedbackEventRow({
       event_id: '',

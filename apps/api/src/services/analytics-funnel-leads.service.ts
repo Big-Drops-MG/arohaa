@@ -25,7 +25,7 @@ import {
   getAnalyticsEtParts,
 } from '../lib/analytics-timezone.js'
 import {
-  fieldsWithoutReserved,
+  fieldsForDashboardDisplay,
   isDisplayableLead,
   normalizeLeadFields,
   pickLeadEmail,
@@ -365,7 +365,7 @@ function toFunnelLead(row: RawLeadSessionRow): FunnelLeadRow {
     trustedFormUrl: pickTrustedFormUrl(rawFields),
     formSubmitted,
     returnCount,
-    fields: fieldsWithoutReserved(fields),
+    fields: fieldsForDashboardDisplay(fields),
     leadTier: resolveLeadTier(row.lead_tier, fields, {
       formSubmitted,
     }),

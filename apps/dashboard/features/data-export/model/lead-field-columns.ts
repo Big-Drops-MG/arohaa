@@ -12,6 +12,22 @@ const PREFERRED_FIELD_ORDER = [
 const HIDDEN_FIELD_KEY_RE =
   /^(access_personal_info|delete_personal_info|opt_out_sale|are_you_agent|information_type|source_of_personal_info|submit|unnamed|compare_rates|receipt)$/i
 
+const PHONE_FIELD_KEY_RE =
+  /^(phone|mobile|tel|cell|telephone|phone_number|phonenumber|mobile_number)$/i
+
+function isPhoneLeadFieldKey(key: string): boolean {
+  const n = key.trim()
+  if (!n) return false
+  if (PHONE_FIELD_KEY_RE.test(n)) return true
+  if (
+    /phone|mobile|^tel$/i.test(n) &&
+    !/telephone_consent|phone_type/i.test(n)
+  ) {
+    return /phone|mobile|tel|cell/i.test(n)
+  }
+  return false
+}
+
 const LABEL_OVERRIDES: Record<string, string> = {
   dob: "Date of Birth",
   "dob-0-month": "Date of Birth (Month)",
@@ -61,6 +77,7 @@ export function sortLeadFieldKeys(keys: string[]): string[] {
       const lower = key.trim().toLowerCase()
       if (lower === "first_name" || lower === "last_name") return false
       if (HIDDEN_FIELD_KEY_RE.test(lower)) return false
+      if (isPhoneLeadFieldKey(lower)) return false
       return true
     })
     .sort((a, b) => {

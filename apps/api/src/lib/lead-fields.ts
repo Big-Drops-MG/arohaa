@@ -1,3 +1,5 @@
+import { stripPhoneFields } from './field-blob.js'
+
 const TRUTHY = new Set(['on', 'true', 'yes'])
 
 const PEELABLE_BASE_RE =
@@ -327,6 +329,13 @@ export function fieldsWithoutReserved(
     out[key] = value
   }
   return out
+}
+
+/** Dashboard UI payloads: never include phone values (kept in storage/export). */
+export function fieldsForDashboardDisplay(
+  fields: Record<string, string>,
+): Record<string, string> {
+  return stripPhoneFields(fieldsWithoutReserved(fields))
 }
 
 export function isDisplayableLead(input: {
