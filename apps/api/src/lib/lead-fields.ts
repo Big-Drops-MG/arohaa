@@ -1,5 +1,3 @@
-import { isPhoneFieldKey } from './field-blob.js'
-
 const TRUTHY = new Set(['on', 'true', 'yes'])
 
 const PEELABLE_BASE_RE =
@@ -233,7 +231,7 @@ export function normalizeLeadFields(
   const out: Record<string, string> = {}
 
   for (const [key, value] of Object.entries(raw)) {
-    if (!key || isPhoneFieldKey(key) || NOISE_FIELD_RE.test(key)) continue
+    if (!key || NOISE_FIELD_RE.test(key)) continue
     const trimmed = String(value ?? '').trim()
     if (!trimmed) continue
     if (EMAIL_KEY_RE.test(key) && isDigestValue(trimmed)) continue
