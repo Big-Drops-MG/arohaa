@@ -4,6 +4,12 @@ import { useEffect, useMemo, useState } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import {
+  v2TableBodyCellClassName,
+  v2TableBodyRowClassName,
+  v2TableHeaderCellClassName,
+  v2TableHeaderRowClassName,
+} from "@/features/overview/view/overview-card-density"
+import {
   buildRetentionMatrix,
   type CohortRetentionRow,
 } from "../utils/retention-matrix"
@@ -33,18 +39,24 @@ export function CohortRetentionGrid({ data, maxWeeks = 8 }: Props) {
   return (
     <div className="min-h-0 flex-1">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
+        <table className="w-full min-w-[640px] border-collapse text-[14px]">
           <thead>
-            <tr className="border-b border-border">
+            <tr className={v2TableHeaderRowClassName}>
               <th
                 scope="col"
-                className="px-5 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-muted-foreground sm:px-6"
+                className={cn(
+                  v2TableHeaderCellClassName,
+                  "text-left whitespace-nowrap"
+                )}
               >
                 Cohort
               </th>
               <th
                 scope="col"
-                className="px-5 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-muted-foreground sm:px-6"
+                className={cn(
+                  v2TableHeaderCellClassName,
+                  "text-left whitespace-nowrap"
+                )}
               >
                 Users
               </th>
@@ -52,7 +64,10 @@ export function CohortRetentionGrid({ data, maxWeeks = 8 }: Props) {
                 <th
                   key={i}
                   scope="col"
-                  className="px-2 py-2.5 text-center text-xs font-semibold whitespace-nowrap text-muted-foreground"
+                  className={cn(
+                    v2TableHeaderCellClassName,
+                    "px-2 text-center whitespace-nowrap"
+                  )}
                 >
                   Week {i}
                 </th>
@@ -63,20 +78,30 @@ export function CohortRetentionGrid({ data, maxWeeks = 8 }: Props) {
             {visibleRows.map((row) => (
               <tr
                 key={`${row.cohortWeek}-${row.channel || "all"}`}
-                className="border-b border-border/70 last:border-0"
+                className={v2TableBodyRowClassName}
               >
-                <td className="px-5 py-2.5 font-medium whitespace-nowrap text-foreground sm:px-6">
+                <td
+                  className={cn(
+                    v2TableBodyCellClassName,
+                    "py-[12px] whitespace-nowrap"
+                  )}
+                >
                   <div>{row.cohortWeek}</div>
                   {row.channel !== undefined ? (
                     <div
-                      className="mt-0.5 max-w-[140px] truncate text-xs font-normal text-muted-foreground"
+                      className="mt-0.5 max-w-[140px] truncate text-xs font-normal text-[#4b5563]"
                       title={row.channel}
                     >
                       {row.channel}
                     </div>
                   ) : null}
                 </td>
-                <td className="px-5 py-2.5 text-muted-foreground tabular-nums sm:px-6">
+                <td
+                  className={cn(
+                    v2TableBodyCellClassName,
+                    "py-[12px] tabular-nums"
+                  )}
+                >
                   {row.totalUsers.toLocaleString()}
                 </td>
                 {row.weeks.map((week) => {
@@ -84,24 +109,26 @@ export function CohortRetentionGrid({ data, maxWeeks = 8 }: Props) {
                     return <td key={week.weekNumber} className="px-2 py-2" />
                   }
 
-                  const intensity = Math.min(
-                    1,
-                    Math.max(0.08, week.retentionPercent / 100)
-                  )
+                  const isWeekZero = week.weekNumber === 0
 
                   return (
-                    <td key={week.weekNumber} className="min-w-[56px] p-1">
+                    <td
+                      key={week.weekNumber}
+                      className="min-w-[78px] px-1.5 py-[10px]"
+                    >
                       <div
-                        className="flex h-9 w-full cursor-default items-center justify-center rounded-md border border-neutral-200/60"
-                        style={{
-                          backgroundColor: `color-mix(in oklab, oklch(0.205 0 0) ${Math.round(intensity * 100)}%, white)`,
-                        }}
+                        className={cn(
+                          "flex h-[34px] w-full cursor-default items-center justify-center rounded-[4px] px-[10px]",
+                          isWeekZero ? "bg-[#3b82f6]" : "bg-[#e5e7eb]"
+                        )}
                         title={`Week ${week.weekNumber}: ${week.activeUsers} users · ${week.retentionPercent.toFixed(1)}%`}
                       >
                         <span
                           className={cn(
-                            "text-xs font-medium tabular-nums",
-                            intensity > 0.45 ? "text-white" : "text-neutral-900"
+                            "text-[13px] leading-none tabular-nums",
+                            isWeekZero
+                              ? "font-semibold text-white"
+                              : "font-normal text-[#111827]"
                           )}
                         >
                           {week.retentionPercent.toFixed(1)}%

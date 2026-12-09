@@ -1,22 +1,44 @@
 "use client"
 
+import {
+  Eye,
+  LogOut,
+  MousePointerClick,
+  Send,
+  Target,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
-import { cn } from "@workspace/ui/lib/utils"
 import type {
   OverviewKpi,
   OverviewKpiMetricId,
 } from "@/features/overview/model/overview"
-import { FunnelTrendBadge } from "@/features/funnel/view/FunnelTrendBadge"
 import {
-  overviewSpring,
   overviewStaggerContainer,
   overviewStaggerItem,
 } from "@/features/overview/view/overview-motion"
+import {
+  V2KpiCard,
+  type V2KpiIconTone,
+} from "@/features/overview/view/V2KpiCard"
 
 type OverviewKpiRowProps = {
   kpis: OverviewKpi[]
   activeKpiId: OverviewKpiMetricId
   onKpiSelect: (id: OverviewKpiMetricId) => void
+}
+
+const KPI_ICON_META: Record<
+  OverviewKpiMetricId,
+  { icon: LucideIcon; tone: V2KpiIconTone }
+> = {
+  visitors: { icon: UsersRound, tone: "blue" },
+  sessions: { icon: MousePointerClick, tone: "purple" },
+  "page-views": { icon: Eye, tone: "teal" },
+  "form-submitted": { icon: Send, tone: "amber" },
+  fsr: { icon: Target, tone: "sky" },
+  "bounce-rate": { icon: LogOut, tone: "violet" },
 }
 
 export function OverviewKpiRow({
@@ -31,73 +53,28 @@ export function OverviewKpiRow({
       variants={overviewStaggerContainer}
       initial={reduceMotion ? false : "hidden"}
       animate="visible"
-      className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6"
+      className="grid grid-cols-2 gap-[10px] md:grid-cols-3 xl:grid-cols-6"
     >
       {kpis.map((kpi) => {
-        const active = kpi.id === activeKpiId
+        const meta = KPI_ICON_META[kpi.id]
         return (
-          <motion.button
+          <motion.div
             key={kpi.id}
-            type="button"
             variants={overviewStaggerItem}
-            onClick={() => onKpiSelect(kpi.id)}
-            aria-pressed={active}
-            whileHover={
-              reduceMotion || active
-                ? undefined
-                : { y: -2, transition: overviewSpring }
-            }
-            whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-            className={cn(
-              "relative overflow-hidden rounded-2xl border px-4 py-4 text-left shadow-xs transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              active
-                ? "border-neutral-950 shadow-md"
-                : "border-foreground/10 bg-card hover:border-foreground/20 hover:shadow-sm"
-            )}
+            className="flex"
           >
-            {active ? (
-              <motion.div
-                layoutId="overview-kpi-active"
-                className="absolute inset-0 bg-neutral-950"
-                transition={reduceMotion ? { duration: 0 } : overviewSpring}
-              />
-            ) : null}
-            <div className="relative z-10">
-              <div className="flex items-start justify-between gap-2">
-                <p
-                  className={cn(
-                    "text-xs leading-snug font-medium",
-                    active ? "text-white/75" : "text-muted-foreground"
-                  )}
-                >
-                  {kpi.label}
-                </p>
-                {kpi.change ? (
-                  <FunnelTrendBadge
-                    change={kpi.change}
-                    variant={kpi.changeVariant}
-                    className={
-                      active
-                        ? "bg-white/15 text-white ring-white/20"
-                        : undefined
-                    }
-                  />
-                ) : null}
-              </div>
-              <motion.p
-                key={kpi.value}
-                initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-                className={cn(
-                  "mt-2 font-heading text-xl font-semibold tracking-tight tabular-nums",
-                  active ? "text-white" : "text-foreground"
-                )}
-              >
-                {kpi.value}
-              </motion.p>
-            </div>
-          </motion.button>
+            <V2KpiCard
+              label={kpi.label}
+              value={kpi.value}
+              icon={meta.icon}
+              iconTone={meta.tone}
+              change={kpi.change}
+              changeVariant={kpi.changeVariant}
+              active={kpi.id === activeKpiId}
+              onClick={() => onKpiSelect(kpi.id)}
+              className="w-full"
+            />
+          </motion.div>
         )
       })}
     </motion.div>

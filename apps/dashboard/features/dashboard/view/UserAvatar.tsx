@@ -9,7 +9,7 @@ type UserAvatarProps = {
   imageUrl?: string | null
   /** When set, load via same-origin proxy to avoid Google Referer/403 issues. */
   userId?: string | null
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "nav" | "lg"
   className?: string
   alt?: string
 }
@@ -17,6 +17,7 @@ type UserAvatarProps = {
 const sizeClassName = {
   sm: "size-8 text-[11px]",
   md: "size-9 text-xs",
+  nav: "size-[42px] text-[15px] font-medium",
   lg: "size-14 text-sm",
 } as const
 

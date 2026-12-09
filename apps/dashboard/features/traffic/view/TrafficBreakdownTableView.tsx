@@ -1,4 +1,10 @@
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  v2TableBodyCellClassName,
+  v2TableBodyRowClassName,
+  v2TableHeaderCellClassName,
+  v2TableHeaderRowClassName,
+} from "@/features/overview/view/overview-card-density"
 import type { TrafficBreakdownTable } from "@/features/traffic/model/traffic"
 import { sortTrafficTableRows } from "@/features/traffic/utils/sort-traffic-table-rows"
 
@@ -17,15 +23,15 @@ export function TrafficBreakdownTableView({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[280px] border-collapse text-sm">
+      <table className="w-full min-w-[280px] border-collapse text-[14px]">
         <thead>
-          <tr className="border-b border-border">
+          <tr className={v2TableHeaderRowClassName}>
             {columns.map((col) => (
               <th
                 key={col.id}
                 scope="col"
                 className={cn(
-                  "px-5 py-2.5 text-xs font-semibold text-muted-foreground sm:px-6",
+                  v2TableHeaderCellClassName,
                   col.align === "right" ? "text-right" : "text-left"
                 )}
               >
@@ -39,7 +45,7 @@ export function TrafficBreakdownTableView({
             <tr>
               <td
                 colSpan={columns.length}
-                className="px-5 py-8 text-center text-sm text-muted-foreground sm:px-6"
+                className="px-[22px] py-8 text-center text-sm text-[#4b5563]"
               >
                 {emptyMessage}
               </td>
@@ -48,13 +54,13 @@ export function TrafficBreakdownTableView({
             rows.map((row, rowIndex) => (
               <tr
                 key={`${rowIndex}-${row[columns[0]?.id ?? "row"]}`}
-                className="border-b border-border last:border-b-0"
+                className={v2TableBodyRowClassName}
               >
                 {columns.map((col) => (
                   <td
                     key={col.id}
                     className={cn(
-                      "px-5 py-3 font-medium text-foreground sm:px-6",
+                      v2TableBodyCellClassName,
                       col.align === "right"
                         ? "text-right tabular-nums"
                         : "text-left"

@@ -18,10 +18,8 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import {
-  overviewAnalyticCardContentPaddingClassName,
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import {
@@ -72,25 +70,24 @@ function alertsForSeverity(
 
 function rowClassName(severity: OverviewAlertSeverity) {
   return cn(
-    "flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm",
-    severity === "warning" &&
-      "bg-orange-50 text-orange-950 ring-1 ring-orange-200/80",
-    severity === "alert" && "bg-sky-50 text-sky-950 ring-1 ring-sky-200/80",
-    severity === "error" && "bg-red-50 text-red-950 ring-1 ring-red-200/80"
+    "flex h-[60px] items-center gap-[10px] px-[22px] text-[14px] leading-snug text-[#111827]",
+    severity === "warning" && "bg-white even:bg-[#fff8f2]",
+    severity === "alert" && "bg-white even:bg-[#f5f9ff]",
+    severity === "error" && "bg-white even:bg-[#fef2f2]"
   )
 }
 
 function RowIcon({ severity }: { severity: OverviewAlertSeverity }) {
   return (
-    <AlertSeverityIcon severity={severity} className="mt-0.5 size-4 shrink-0" />
+    <AlertSeverityIcon severity={severity} className="size-[18px] shrink-0" />
   )
 }
 
 const tabsListClassName =
-  "h-auto w-auto shrink-0 flex-wrap justify-end gap-1 border-0 bg-transparent p-0"
+  "flex h-[40px] w-[190px] shrink-0 items-center gap-[6px] rounded-[6px] border-0 bg-[#f2f5fa] p-[5px]"
 
 const tabsTriggerClassName =
-  "h-7 gap-1 rounded-md border-0 px-2 py-1 text-xs font-medium transition-colors data-[state=active]:bg-muted data-[state=active]:shadow-none"
+  "h-full flex-1 gap-[6px] rounded-[4px] border-0 px-[10px] py-[6px] text-[12px] leading-none font-medium text-[#111827] transition-colors data-[state=active]:bg-white data-[state=active]:shadow-[0px_0px_1px_rgba(0,0,0,0.06)]"
 
 function emptyTabMessage(severity: OverviewAlertSeverity): string {
   if (severity === "warning") return "No warnings. All good."
@@ -124,7 +121,7 @@ function AlertTabPanel({
       variants={overviewStaggerContainer}
       initial={reduceMotion ? false : "hidden"}
       animate="visible"
-      className="flex flex-col gap-2"
+      className="flex flex-col"
     >
       <AnimatePresence initial={false}>
         {items.map((alert) => (
@@ -138,7 +135,9 @@ function AlertTabPanel({
             className={rowClassName(alert.severity)}
           >
             <RowIcon severity={alert.severity} />
-            <span className="leading-snug font-medium">{alert.message}</span>
+            <span className="min-w-0 flex-1 truncate font-normal">
+              {alert.message}
+            </span>
           </motion.div>
         ))}
       </AnimatePresence>
@@ -181,8 +180,8 @@ export function OverviewAlertsCard({ alerts }: OverviewAlertsCardProps) {
       <Card
         className={cn(
           overviewCardPointerFocusResetClassName,
-          overviewAnalyticCardShellClassName,
-          "flex h-full flex-col"
+          v2CardShellClassName,
+          "flex h-full min-h-[272px] flex-col"
         )}
       >
         <Tabs
@@ -190,14 +189,9 @@ export function OverviewAlertsCard({ alerts }: OverviewAlertsCardProps) {
           defaultValue={defaultTab}
           className="flex h-full min-h-0 flex-col gap-0"
         >
-          <CardHeader
-            className={cn(
-              overviewAnalyticCardHeaderClassName,
-              "flex-wrap justify-between gap-2 sm:flex-nowrap"
-            )}
-          >
+          <CardHeader className="flex h-[66px] shrink-0 flex-row items-center justify-between gap-2 border-b border-[#dde1e6] px-[22px] py-0">
             <CardTitle
-              className={cn(overviewSectionHeadingClassName, "min-w-0 shrink")}
+              className={cn(v2SectionHeadingClassName, "min-w-0 shrink")}
             >
               Alerts
             </CardTitle>
@@ -208,7 +202,7 @@ export function OverviewAlertsCard({ alerts }: OverviewAlertsCardProps) {
                 aria-label={`Warnings, ${counts.warning}`}
               >
                 <AlertTriangle
-                  className="size-3.5 shrink-0 text-orange-600"
+                  className="size-4 shrink-0 text-orange-600"
                   aria-hidden
                 />
                 <span className="tabular-nums">{counts.warning}</span>
@@ -218,7 +212,7 @@ export function OverviewAlertsCard({ alerts }: OverviewAlertsCardProps) {
                 className={tabsTriggerClassName}
                 aria-label={`Alerts, ${counts.alert}`}
               >
-                <Bell className="size-3.5 shrink-0 text-sky-600" aria-hidden />
+                <Bell className="size-4 shrink-0 text-sky-600" aria-hidden />
                 <span className="tabular-nums">{counts.alert}</span>
               </TabsTrigger>
               <TabsTrigger
@@ -227,19 +221,14 @@ export function OverviewAlertsCard({ alerts }: OverviewAlertsCardProps) {
                 aria-label={`Errors, ${counts.error}`}
               >
                 <CircleAlert
-                  className="size-3.5 shrink-0 text-red-600"
+                  className="size-4 shrink-0 text-red-600"
                   aria-hidden
                 />
                 <span className="tabular-nums">{counts.error}</span>
               </TabsTrigger>
             </TabsList>
           </CardHeader>
-          <CardContent
-            className={cn(
-              "flex min-h-0 flex-1 flex-col gap-2",
-              overviewAnalyticCardContentPaddingClassName
-            )}
-          >
+          <CardContent className="flex min-h-0 flex-1 flex-col p-0">
             <TabsContent
               value="warning"
               className="mt-0 flex min-h-0 flex-1 flex-col gap-2 outline-none focus:outline-none focus-visible:outline-none data-[state=inactive]:hidden"

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState, type ReactNode } from "react"
-import { CalendarDays, Check, ChevronDown, Info } from "lucide-react"
+import { Check, ChevronDown, Info } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 import type { DateRange } from "react-day-picker"
 import { format } from "date-fns"
@@ -142,11 +142,11 @@ export function OverviewHeader({
   const showControls = Boolean(actions) || Boolean(projectId) || showDateRange
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 pt-[30px] sm:flex-row sm:items-center sm:justify-between">
       {title ? (
-        <div className="space-y-1">
+        <div className="space-y-[10px]">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-[24px] leading-none font-semibold tracking-tight text-[#111827]">
               {title}
             </h1>
             {helpContent ? (
@@ -168,7 +168,9 @@ export function OverviewHeader({
             ) : null}
           </div>
           {resolvedSubtitle ? (
-            <p className="text-sm text-muted-foreground">{resolvedSubtitle}</p>
+            <p className="text-[14px] leading-none font-normal text-[#4b5563]">
+              {resolvedSubtitle}
+            </p>
           ) : null}
         </div>
       ) : null}
@@ -192,15 +194,12 @@ export function OverviewHeader({
                     type="button"
                     className={cn(
                       overviewSelectTriggerClassName,
-                      "inline-flex w-full items-center justify-between sm:w-auto sm:min-w-52"
+                      "inline-flex w-full items-center justify-between sm:w-auto"
                     )}
                     aria-label="Date range"
                   >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <CalendarDays className="size-3.5 shrink-0 text-neutral-500" />
-                      <span className="truncate">{selectedLabel}</span>
-                    </span>
-                    <ChevronDown className="size-3.5 shrink-0 text-neutral-400" />
+                    <span className="truncate">{selectedLabel}</span>
+                    <ChevronDown className="size-4 shrink-0 text-[#111827]" />
                   </button>
                 </PopoverTrigger>
                 <PopoverContent

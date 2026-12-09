@@ -17,6 +17,7 @@ import {
   sortTrafficTableRowsByMaxRate,
 } from "@/features/traffic/utils/sort-traffic-table-rows"
 import { ExperimentsTableCard } from "@/features/experiments/view/ExperimentsTableCard"
+import { ExperimentsZsrChartCard } from "@/features/experiments/view/ExperimentsZsrChartCard"
 import { EXPERIMENTS_PREVIEW_ROW_LIMIT } from "@/features/experiments/view/experiments-card-layout"
 
 type ExperimentsCardsProps = {
@@ -47,14 +48,29 @@ export function ExperimentsCards({ data }: ExperimentsCardsProps) {
   })
 
   return (
-    <div className={dashboardGridTwoColClassName}>
-      <ExperimentsTableCard
-        title={data.variantPerformance.title}
-        table={variantPerformance}
-        highlight={highlights.variantPerformance}
-        expandable
-        previewRowLimit={EXPERIMENTS_PREVIEW_ROW_LIMIT}
-      />
+    <div className="flex flex-col gap-5">
+      <div
+        className={
+          showForm
+            ? "grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[1fr_630px]"
+            : "grid grid-cols-1 gap-5"
+        }
+      >
+        <ExperimentsTableCard
+          title={data.variantPerformance.title}
+          table={variantPerformance}
+          highlight={highlights.variantPerformance}
+          expandable
+          previewRowLimit={EXPERIMENTS_PREVIEW_ROW_LIMIT}
+        />
+        {showForm ? (
+          <ExperimentsZsrChartCard
+            formType={data.formType}
+            table={variantPerformance}
+          />
+        ) : null}
+      </div>
+
       {showForm ? (
         <>
           <ExperimentsTableCard
@@ -64,20 +80,22 @@ export function ExperimentsCards({ data }: ExperimentsCardsProps) {
             expandable
             previewRowLimit={EXPERIMENTS_PREVIEW_ROW_LIMIT}
           />
-          <ExperimentsTableCard
-            title={data.performanceByState.title}
-            table={performanceByState}
-            highlight={highlights.performanceByState}
-            expandable
-            previewRowLimit={EXPERIMENTS_PREVIEW_ROW_LIMIT}
-          />
-          <ExperimentsTableCard
-            title={data.performanceByZipcode.title}
-            table={performanceByZipcode}
-            highlight={highlights.performanceByZipcode}
-            expandable
-            previewRowLimit={EXPERIMENTS_PREVIEW_ROW_LIMIT}
-          />
+          <div className={dashboardGridTwoColClassName}>
+            <ExperimentsTableCard
+              title={data.performanceByState.title}
+              table={performanceByState}
+              highlight={highlights.performanceByState}
+              expandable
+              previewRowLimit={EXPERIMENTS_PREVIEW_ROW_LIMIT}
+            />
+            <ExperimentsTableCard
+              title={data.performanceByZipcode.title}
+              table={performanceByZipcode}
+              highlight={highlights.performanceByZipcode}
+              expandable
+              previewRowLimit={EXPERIMENTS_PREVIEW_ROW_LIMIT}
+            />
+          </div>
         </>
       ) : null}
     </div>

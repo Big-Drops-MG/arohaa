@@ -5,11 +5,16 @@ import { motion, useReducedMotion } from "motion/react"
 import { cn } from "@workspace/ui/lib/utils"
 import type { AlertsDashboardData } from "@/features/alerts/model/alerts"
 import type { FunnelDashboardData } from "@/features/funnel/model/funnel"
+import type {
+  TrafficDashboardData,
+  TrafficTableSection,
+} from "@/features/traffic/model/traffic"
 import {
   OverviewDashboardSkeleton,
   DashboardAnalyticCardSkeleton,
 } from "@/features/dashboard/view/dashboard-skeletons"
 import {
+  hasConversionMetrics,
   overviewKpiLabelsForFormType,
   overviewKpiMetricOrder,
   type OverviewAlert,
@@ -17,20 +22,17 @@ import {
   type OverviewFunnelStep,
   type OverviewKpiMetricId,
 } from "@/features/overview/model/overview"
-import {
-  dashboardGridFunnelChartClassName,
-  dashboardGridTwoColClassName,
-} from "@/features/overview/view/overview-card-density"
+import { dashboardGridFunnelChartClassName } from "@/features/overview/view/overview-card-density"
 import { overviewChartPointsForRange } from "@/features/overview/utils/overview-chart-buckets"
 import { overviewKpisForDateRange } from "@/features/overview/utils/overview-kpi-row"
 import { overviewRechartsPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import { OverviewAlertsCard } from "@/features/overview/view/OverviewAlertsCard"
+import { OverviewDeviceZsrCard } from "@/features/overview/view/OverviewDeviceZsrCard"
 import { OverviewFunnelCard } from "@/features/overview/view/OverviewFunnelCard"
 import { OverviewHeader } from "@/features/overview/view/OverviewHeader"
 import { OverviewKpiRow } from "@/features/overview/view/OverviewKpiRow"
 import { OverviewPerformanceChart } from "@/features/overview/view/OverviewPerformanceChart"
-import { OverviewSegmentsCard } from "@/features/overview/view/OverviewSegmentsCard"
-import { OverviewTrafficCard } from "@/features/overview/view/OverviewTrafficCard"
+import { OverviewSessionsCard } from "@/features/overview/view/OverviewSessionsCard"
 import {
   overviewStaggerContainer,
   overviewStaggerItem,
@@ -105,6 +107,8 @@ export function OverviewDashboard({
     data.funnel
   )
   const [alerts, setAlerts] = useState<OverviewAlert[]>(data.alerts)
+  const [deviceSection, setDeviceSection] =
+    useState<TrafficTableSection | null>(null)
   const [isFunnelLoading, setIsFunnelLoading] = useState(false)
   const [isBlockingLoad, setIsBlockingLoad] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -201,6 +205,38 @@ export function OverviewDashboard({
   }, [customRange, projectId, dateRangeId, utmFilter, segmentId])
 
   useEffect(() => {
+    if (allowedSections && !allowedSections.includes("traffic")) return
+
+    const controller = new AbortController()
+    const url = buildAnalyticsApiPath(
+      `/api/landing-pages/${encodeURIComponent(projectId)}/traffic`,
+      { rangeId: dateRangeId, customRange, utmFilter, segmentId }
+    )
+
+    void fetch(url, { cache: "no-store", signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!payload) return
+        setDeviceSection((payload as TrafficDashboardData).trafficByDevice)
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return
+        if (process.env.NODE_ENV === "development") {
+          console.error("[overview] traffic device fetch failed", err)
+        }
+      })
+
+    return () => controller.abort()
+  }, [
+    allowedSections,
+    customRange,
+    projectId,
+    dateRangeId,
+    utmFilter,
+    segmentId,
+  ])
+
+  useEffect(() => {
     const id = window.setInterval(() => {
       setChartNowNonce((n) => n + 1)
     }, 60_000)
@@ -290,6 +326,8 @@ export function OverviewDashboard({
   const chartKey = `${dateRangeId}-${customRange?.from ?? ""}-${customRange?.to ?? ""}-${activeKpiId}`
   const showSkeleton = isTabLoading || isBlockingLoad
   const stateMetrics = overviewData.kpiByStateByDateRange?.[dateRangeId] ?? []
+  const fsrKpi = kpis.find((kpi) => kpi.id === "fsr")
+  const totalSessions = kpis.find((kpi) => kpi.id === "sessions")?.value ?? "0"
 
   return (
     <motion.div
@@ -351,7 +389,15 @@ export function OverviewDashboard({
                 isFunnelLoading ? (
                   <DashboardAnalyticCardSkeleton rows={5} className="h-full" />
                 ) : (
-                  <OverviewFunnelCard steps={funnelSteps} />
+                  <OverviewFunnelCard
+                    steps={funnelSteps}
+                    conversionRate={fsrKpi?.value}
+                    conversionChange={fsrKpi?.change}
+                    conversionChangeVariant={fsrKpi?.changeVariant}
+                    showConversionHeader={hasConversionMetrics(
+                      overviewData.formType
+                    )}
+                  />
                 )
               ) : (
                 <div />
@@ -374,21 +420,23 @@ export function OverviewDashboard({
             </motion.div>
           ) : null}
 
-          {showSection("traffic") ||
-          showSection("segments") ||
-          showSection("alerts") ? (
+          {showSection("traffic") || showSection("alerts") ? (
             <motion.div
               variants={overviewStaggerItem}
-              className={dashboardGridTwoColClassName}
+              className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[260px_300px_1fr]"
             >
-              <div className="flex flex-col gap-4">
-                {showSection("traffic") ? (
-                  <OverviewTrafficCard stats={overviewData.traffic} />
-                ) : null}
-                {showSection("segments") ? (
-                  <OverviewSegmentsCard segments={overviewData.segments} />
-                ) : null}
-              </div>
+              {showSection("traffic") ? (
+                <OverviewSessionsCard
+                  stats={overviewData.traffic}
+                  totalSessions={totalSessions}
+                />
+              ) : null}
+              {showSection("traffic") ? (
+                <OverviewDeviceZsrCard
+                  formType={overviewData.formType}
+                  deviceSection={deviceSection}
+                />
+              ) : null}
               {showSection("alerts") ? (
                 <OverviewAlertsCard alerts={alerts} />
               ) : null}

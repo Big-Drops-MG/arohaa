@@ -16,9 +16,9 @@ import { trafficSectionToBreakdownTable } from "@/features/traffic/utils/traffic
 import { TrafficBreakdownTableView } from "@/features/traffic/view/TrafficBreakdownTableView"
 import { TrafficExpandableCard } from "@/features/traffic/view/TrafficExpandableCard"
 import {
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardHeaderClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import {
@@ -59,14 +59,12 @@ function TrafficDataTableCardBody({
     <Card
       className={cn(
         overviewCardPointerFocusResetClassName,
-        overviewAnalyticCardShellClassName,
+        v2CardShellClassName,
         trafficBreakdownCardShellClassName
       )}
     >
-      <CardHeader className={overviewAnalyticCardHeaderClassName}>
-        <CardTitle className={overviewSectionHeadingClassName}>
-          {title}
-        </CardTitle>
+      <CardHeader className={cn(v2CardHeaderClassName, "border-b-0")}>
+        <CardTitle className={v2SectionHeadingClassName}>{title}</CardTitle>
       </CardHeader>
       <CardContent className={trafficBreakdownCardContentClassName}>
         <TrafficBreakdownTableView

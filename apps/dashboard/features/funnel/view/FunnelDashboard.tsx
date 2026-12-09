@@ -175,7 +175,7 @@ export function FunnelDashboard({
       ) : (
         <div
           className={cn(
-            "flex flex-col gap-4 transition-opacity",
+            "flex flex-col gap-5 transition-opacity",
             isRefreshing && "opacity-80"
           )}
           aria-busy={isRefreshing}

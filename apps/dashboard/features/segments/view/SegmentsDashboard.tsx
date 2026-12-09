@@ -229,7 +229,7 @@ export function SegmentsDashboard({
       ) : (
         <div
           className={cn(
-            "flex flex-col gap-4 transition-opacity",
+            "flex flex-col gap-5 transition-opacity",
             isRefreshing && "opacity-80"
           )}
           aria-busy={isRefreshing}
@@ -237,15 +237,15 @@ export function SegmentsDashboard({
           <Tabs
             value={view}
             onValueChange={(value) => setView(parsePerformanceView(value))}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-5"
           >
-            <div className="border-b border-neutral-200 bg-transparent">
+            <div className="border-b border-[#eceded] bg-transparent">
               <TabsList className="h-auto min-h-10 w-full flex-wrap justify-start gap-x-5 gap-y-1 rounded-none border-0 bg-transparent p-0">
                 {visibleViews.map((option) => (
                   <TabsTrigger
                     key={option.value}
                     value={option.value}
-                    className="relative -mb-px shrink-0 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 py-2.5 text-sm font-normal text-neutral-600 shadow-none hover:text-neutral-900 data-[state=active]:border-neutral-950 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-neutral-950 data-[state=active]:shadow-none"
+                    className="relative -mb-px shrink-0 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 py-2.5 text-sm font-medium text-[#4b5563] shadow-none hover:text-[#111827] data-[state=active]:border-[#111827] data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-[#111827] data-[state=active]:shadow-none"
                   >
                     {option.label}
                   </TabsTrigger>
@@ -253,7 +253,7 @@ export function SegmentsDashboard({
               </TabsList>
             </div>
 
-            <TabsContent value="all" className="mt-0 flex flex-col gap-4">
+            <TabsContent value="all" className="mt-0 flex flex-col gap-5">
               <SegmentsSummaryKpiRow
                 kpis={dashboardData.summaryKpis}
                 activeKpiId={activeKpiId}
@@ -268,7 +268,7 @@ export function SegmentsDashboard({
 
             <TabsContent
               value="performance"
-              className="mt-0 flex flex-col gap-4"
+              className="mt-0 flex flex-col gap-5"
             >
               <SegmentsSummaryKpiRow
                 kpis={dashboardData.summaryKpis}

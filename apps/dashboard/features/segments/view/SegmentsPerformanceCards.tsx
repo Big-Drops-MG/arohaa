@@ -18,7 +18,7 @@ export function SegmentsPerformanceCards({
   const byTime = segmentsSectionToBreakdownTable(data.performanceByTime)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className={dashboardGridTwoColClassName}>
         <SegmentsPerformanceBreakdownCard
           title={data.performanceByLocation.title}

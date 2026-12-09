@@ -144,7 +144,7 @@ export function NotificationBell() {
           type="button"
           variant="outline"
           size="icon"
-          className="relative size-9 rounded-full border-border"
+          className="relative size-10 rounded-full border-[#e5e7eb] bg-white text-[#111827] shadow-none hover:bg-neutral-50"
           aria-label={
             unreadCount > 0
               ? `Notifications, ${unreadCount} unread`

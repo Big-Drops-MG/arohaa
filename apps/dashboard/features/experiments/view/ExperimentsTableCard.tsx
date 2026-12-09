@@ -13,9 +13,9 @@ import { ExperimentsBreakdownTableView } from "@/features/experiments/view/Exper
 import type { TrafficBreakdownTable } from "@/features/traffic/model/traffic"
 import { TrafficExpandableCard } from "@/features/traffic/view/TrafficExpandableCard"
 import {
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardHeaderClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import { overviewScaleIn } from "@/features/overview/view/overview-motion"
@@ -60,14 +60,13 @@ function ExperimentsTableCardBody({
       <Card
         className={cn(
           overviewCardPointerFocusResetClassName,
-          overviewAnalyticCardShellClassName,
-          experimentsCardShellClassName
+          v2CardShellClassName,
+          experimentsCardShellClassName,
+          "h-full"
         )}
       >
-        <CardHeader className={overviewAnalyticCardHeaderClassName}>
-          <CardTitle className={overviewSectionHeadingClassName}>
-            {title}
-          </CardTitle>
+        <CardHeader className={cn(v2CardHeaderClassName, "border-b-0")}>
+          <CardTitle className={v2SectionHeadingClassName}>{title}</CardTitle>
         </CardHeader>
         <CardContent className={experimentsCardContentClassName}>
           <div className="overflow-x-auto">

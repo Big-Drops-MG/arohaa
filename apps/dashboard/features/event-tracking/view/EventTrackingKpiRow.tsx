@@ -1,16 +1,26 @@
 "use client"
 
+import {
+  FileInput,
+  Phone,
+  Send,
+  Target,
+  Zap,
+  type LucideIcon,
+} from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
-import { cn } from "@workspace/ui/lib/utils"
 import type {
   EventTrackingKpi,
   EventTrackingMetricId,
 } from "@/features/event-tracking/model/event-tracking"
 import {
-  overviewSpring,
   overviewStaggerContainer,
   overviewStaggerItem,
 } from "@/features/overview/view/overview-motion"
+import {
+  V2KpiCard,
+  type V2KpiIconTone,
+} from "@/features/overview/view/V2KpiCard"
 
 type EventTrackingKpiRowProps = {
   kpis: EventTrackingKpi[]
@@ -18,11 +28,22 @@ type EventTrackingKpiRowProps = {
   onKpiSelect: (id: EventTrackingMetricId) => void
 }
 
+const EVENT_KPI_ICON_META: Record<
+  EventTrackingMetricId,
+  { icon: LucideIcon; tone: V2KpiIconTone }
+> = {
+  "total-events": { icon: Zap, tone: "blue" },
+  "call-clicks": { icon: Phone, tone: "purple" },
+  "form-started": { icon: FileInput, tone: "sky" },
+  "form-submitted": { icon: Send, tone: "teal" },
+  "success-rate": { icon: Target, tone: "amber" },
+}
+
 function gridClassName(count: number): string {
   if (count <= 4) {
-    return "grid grid-cols-2 gap-3 md:grid-cols-2 xl:grid-cols-4"
+    return "grid grid-cols-1 gap-[10px] sm:grid-cols-2 xl:grid-cols-4"
   }
-  return "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+  return "grid grid-cols-1 gap-[10px] sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
 }
 
 export function EventTrackingKpiRow({
@@ -40,57 +61,30 @@ export function EventTrackingKpiRow({
       className={gridClassName(kpis.length)}
     >
       {kpis.map((kpi) => {
-        const active = kpi.id === activeKpiId
+        const meta = EVENT_KPI_ICON_META[kpi.id]
+        const kpiWithChange = kpi as EventTrackingKpi & {
+          change?: string
+          changeVariant?: "positive" | "negative" | "neutral"
+        }
+
         return (
-          <motion.button
+          <motion.div
             key={kpi.id}
-            type="button"
             variants={overviewStaggerItem}
-            onClick={() => onKpiSelect(kpi.id)}
-            aria-pressed={active}
-            whileHover={
-              reduceMotion || active
-                ? undefined
-                : { y: -2, transition: overviewSpring }
-            }
-            whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-            className={cn(
-              "relative overflow-hidden rounded-2xl border px-4 py-4 text-left shadow-xs transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              active
-                ? "border-neutral-950 shadow-md"
-                : "border-foreground/10 bg-card hover:border-foreground/20 hover:shadow-sm"
-            )}
+            className="flex"
           >
-            {active ? (
-              <motion.div
-                layoutId="event-tracking-kpi-active"
-                className="absolute inset-0 bg-neutral-950"
-                transition={reduceMotion ? { duration: 0 } : overviewSpring}
-              />
-            ) : null}
-            <div className="relative z-10">
-              <p
-                className={cn(
-                  "text-xs leading-snug font-medium",
-                  active ? "text-white/75" : "text-muted-foreground"
-                )}
-              >
-                {kpi.label}
-              </p>
-              <motion.p
-                key={kpi.value}
-                initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-                className={cn(
-                  "mt-2 font-heading text-xl font-semibold tracking-tight tabular-nums",
-                  active ? "text-white" : "text-foreground"
-                )}
-              >
-                {kpi.value}
-              </motion.p>
-            </div>
-          </motion.button>
+            <V2KpiCard
+              label={kpi.label}
+              value={kpi.value}
+              icon={meta.icon}
+              iconTone={meta.tone}
+              change={kpiWithChange.change}
+              changeVariant={kpiWithChange.changeVariant}
+              active={kpi.id === activeKpiId}
+              onClick={() => onKpiSelect(kpi.id)}
+              className="w-full"
+            />
+          </motion.div>
         )
       })}
     </motion.div>
