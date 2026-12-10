@@ -58,7 +58,7 @@ export function setupLifecycle(): void {
   setupRedirectLinkStamping()
   setupPageIntegrityObservations()
 
-  if (onRedirectHost) {
+  if (onRedirectHost || getConfig().formtype === "multiple") {
     setupOpaqueFieldCapture()
   } else if (getConfig().formtype === "zip") {
   }
