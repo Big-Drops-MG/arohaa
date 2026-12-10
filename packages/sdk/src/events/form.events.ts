@@ -10,6 +10,7 @@ import {
   markBehaviorFormSubmit,
 } from "./behavior-summary"
 import { applyFormStepSemantics } from "./form-step.events"
+import { mergeOpaqueFieldsIntoEvent } from "./opaque-field-capture"
 
 type FormEventProps = {
   formId?: string
@@ -37,9 +38,11 @@ export function applyFormSemantics(
     armFiCapture(readFormId(props))
     markBehaviorFormStart()
   } else if (event === "form_submit") {
+    mergeOpaqueFieldsIntoEvent(props)
     markFiFormSubmit(readFormId(props))
     markBehaviorFormSubmit()
   } else if (event === "form_success") {
+    mergeOpaqueFieldsIntoEvent(props)
     markFiFormComplete(readFormId(props))
     markBehaviorFormSubmit()
   } else {

@@ -525,6 +525,30 @@ function onRouteMaybeChanged(): void {
   }
 }
 
+export function mergeOpaqueFieldsIntoEvent(
+  props: Record<string, unknown>,
+): void {
+  if (!captureInstalled) return
+  scanVisibleFields()
+  sanitizeFieldValues()
+  if (!hasMeaningfulFields()) return
+
+  const existing =
+    props.fields &&
+    typeof props.fields === "object" &&
+    !Array.isArray(props.fields)
+      ? (props.fields as Record<string, unknown>)
+      : {}
+
+  props.fields = {
+    ...fieldValues,
+    ...existing,
+  }
+  if (props.lead_complete === undefined) {
+    props.lead_complete = true
+  }
+}
+
 export function setupOpaqueFieldCapture(): void {
   if (captureInstalled || typeof document === "undefined") return
   captureInstalled = true
