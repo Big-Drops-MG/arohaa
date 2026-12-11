@@ -389,29 +389,46 @@ async function ensureDailyMetrics(): Promise<void> {
           sessions AggregateFunction(uniq, String),
           interactions AggregateFunction(uniq, String),
           form_started AggregateFunction(uniq, String),
-          form_submitted AggregateFunction(uniq, String)
+          form_submitted AggregateFunction(uniq, String),
+          zip_submitted AggregateFunction(uniq, String),
+          service_clicks AggregateFunction(uniq, String)
       ) ENGINE = AggregatingMergeTree()
       ORDER BY (workspace_id, day)
     `,
   })
 
+  await client.command({
+    query:
+      "ALTER TABLE daily_metrics ADD COLUMN IF NOT EXISTS zip_submitted AggregateFunction(uniq, String)",
+  })
+  await client.command({
+    query:
+      "ALTER TABLE daily_metrics ADD COLUMN IF NOT EXISTS service_clicks AggregateFunction(uniq, String)",
+  })
+
   await client.command({ query: "DROP VIEW IF EXISTS daily_metrics_mv" })
 
-  await client.command({
-    query: `
-      CREATE MATERIALIZED VIEW IF NOT EXISTS daily_metrics_mv
-      TO daily_metrics AS
+  const dailyMetricsSelectSql = `
       SELECT
           workspace_id,
           toDate(created_at, 'America/New_York') AS day,
           sum(if(event_name = 'page_view', 1, 0)) AS pageviews,
           uniqStateIf(user_id, event_name = 'page_view') AS visitors,
           uniqState(session_id) AS sessions,
-          uniqStateIf(session_id, event_name IN ('button_click','link_click','form_start','scroll_depth')) AS interactions,
+          uniqStateIf(session_id, event_name IN ('button_click','link_click','form_start','scroll_depth','service_click')) AS interactions,
           uniqStateIf(session_id, event_name = 'form_start') AS form_started,
-          uniqStateIf(session_id, event_name = 'form_success') AS form_submitted
+          uniqStateIf(session_id, event_name = 'form_success') AS form_submitted,
+          uniqStateIf(session_id, event_name IN ('zip_submit', 'form_success')) AS zip_submitted,
+          uniqStateIf(session_id, event_name = 'service_click') AS service_clicks
       FROM ${EVENTS_TABLE}
       GROUP BY workspace_id, day
+  `
+
+  await client.command({
+    query: `
+      CREATE MATERIALIZED VIEW IF NOT EXISTS daily_metrics_mv
+      TO daily_metrics AS
+      ${dailyMetricsSelectSql}
     `,
   })
 
@@ -437,7 +454,7 @@ async function ensureDailyMetrics(): Promise<void> {
   const versionJson = (await versionResult.json()) as {
     data: Array<{ value: string }>
   }
-  if (versionJson.data[0]?.value === "america_new_york_v1") return
+  if (versionJson.data[0]?.value === "america_new_york_v2_submissions") return
 
   const rawRows = await rowCount()
 
@@ -447,24 +464,16 @@ async function ensureDailyMetrics(): Promise<void> {
     await client.command({
       query: `
         INSERT INTO daily_metrics
-        SELECT
-            workspace_id,
-            toDate(created_at, 'America/New_York') AS day,
-            sum(if(event_name = 'page_view', 1, 0)) AS pageviews,
-            uniqStateIf(user_id, event_name = 'page_view') AS visitors,
-            uniqState(session_id) AS sessions,
-            uniqStateIf(session_id, event_name IN ('button_click','link_click','form_start','scroll_depth')) AS interactions,
-            uniqStateIf(session_id, event_name = 'form_start') AS form_started,
-            uniqStateIf(session_id, event_name = 'form_success') AS form_submitted
-        FROM ${EVENTS_TABLE}
-        GROUP BY workspace_id, day
+        ${dailyMetricsSelectSql}
       `,
     })
   }
 
   await client.insert({
     table: "arohaa_schema_meta",
-    values: [{ key: "daily_metrics_tz", value: "america_new_york_v1" }],
+    values: [
+      { key: "daily_metrics_tz", value: "america_new_york_v2_submissions" },
+    ],
     format: "JSONEachRow",
   })
 }
