@@ -10,6 +10,7 @@ import type {
 } from "@/features/traffic/model/traffic"
 import { TRAFFIC_KPI_METRIC_ORDER } from "@/features/traffic/model/traffic-kpis"
 import { TrafficDataTableCard } from "@/features/traffic/view/TrafficDataTableCard"
+import { TrafficDeviceDonutCard } from "@/features/traffic/view/TrafficDeviceDonutCard"
 import { TrafficKpiRow } from "@/features/traffic/view/TrafficKpiRow"
 import { TrafficSourcesCard } from "@/features/traffic/view/TrafficSourcesCard"
 import { TRAFFIC_PREVIEW_ROW_LIMIT } from "@/features/traffic/view/traffic-card-layout"
@@ -179,7 +180,7 @@ export function TrafficDashboard({
       ) : (
         <div
           className={cn(
-            "flex flex-col gap-4 transition-opacity",
+            "flex flex-col gap-5 transition-opacity",
             isRefreshing && "opacity-80"
           )}
           aria-busy={isRefreshing}
@@ -190,7 +191,7 @@ export function TrafficDashboard({
             onKpiSelect={setActiveKpiId}
           />
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
             <div className={dashboardGridTwoColClassName}>
               {showSection("time") ? (
                 <TrafficDataTableCard
@@ -210,10 +211,9 @@ export function TrafficDashboard({
 
             <div className={dashboardGridTwoColClassName}>
               {showSection("device") ? (
-                <TrafficDataTableCard
+                <TrafficDeviceDonutCard
                   section={dashboardData.trafficByDevice}
                   expandable
-                  previewRowLimit={TRAFFIC_PREVIEW_ROW_LIMIT}
                 />
               ) : null}
               {showSection("sources") ? (

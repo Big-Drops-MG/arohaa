@@ -9,9 +9,10 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import {
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardHeaderClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
+  v2TableBodyRowClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import type {
@@ -41,13 +42,14 @@ type SourceListRow = {
   visitors: string
 }
 
-const tabButtonClassName = "pb-3 text-sm transition-colors outline-none"
+const tabButtonClassName =
+  "flex h-[44px] items-center text-[14px] leading-none transition-colors outline-none"
 
 const trafficSourcesTabBarClassName =
-  "flex shrink-0 items-end justify-between gap-4 border-b border-border px-5 !pt-3 !pb-0 sm:px-6"
+  "flex shrink-0 items-center justify-between gap-4 border-y border-[#dce5f0] bg-[#f2f5fa] px-[22px]"
 
 const utmParamTabBarClassName =
-  "flex shrink-0 gap-4 overflow-x-auto border-b border-border/60 px-5 pt-2.5 pb-0 sm:px-6"
+  "flex shrink-0 gap-[15px] overflow-x-auto border-b border-[#dde1e6] bg-white px-[22px]"
 
 function SourcesTabButton({
   active,
@@ -66,10 +68,10 @@ function SourcesTabButton({
       onClick={onClick}
       className={cn(
         tabButtonClassName,
-        "-mb-px border-b-2",
+        "-mb-px border-b",
         active
-          ? "border-neutral-950 font-semibold text-neutral-950"
-          : "border-transparent font-normal text-neutral-600 hover:text-neutral-900",
+          ? "border-black font-medium text-[#111827]"
+          : "border-transparent font-medium text-[#4b5563] hover:text-[#111827]",
         className
       )}
     >
@@ -92,10 +94,10 @@ function UtmParamTabButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "-mb-px shrink-0 border-b-2 pb-2 text-xs transition-colors outline-none",
+        "-mb-px flex h-[38px] shrink-0 items-center border-b text-[13px] leading-none transition-colors outline-none",
         active
-          ? "border-neutral-950 font-semibold text-neutral-950"
-          : "border-transparent font-normal text-neutral-500 hover:text-neutral-800"
+          ? "border-black font-medium text-[#111827]"
+          : "border-transparent font-normal text-[#4b5563] hover:text-[#111827]"
       )}
     >
       {label}
@@ -117,7 +119,7 @@ function TrafficSourcesList({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="px-5 py-8 text-center text-sm text-muted-foreground sm:px-6">
+      <p className="px-[22px] py-8 text-center text-sm text-[#4b5563]">
         {emptyMessage}
       </p>
     )
@@ -129,20 +131,14 @@ function TrafficSourcesList({
         <div
           key={`${row.label}-${index}`}
           className={cn(
-            "flex items-center justify-between gap-3 px-5 py-3 sm:px-6",
-            index < rows.length - 1 && "border-b border-border/60"
+            v2TableBodyRowClassName,
+            "flex items-center justify-between gap-3 px-[22px] py-[20px]"
           )}
         >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span
-              className="size-5 shrink-0 rounded-sm bg-neutral-200"
-              aria-hidden
-            />
-            <span className="truncate text-sm font-medium text-foreground">
-              {row.label}
-            </span>
-          </div>
-          <span className="shrink-0 text-sm font-medium text-foreground tabular-nums">
+          <span className="min-w-0 truncate text-[14px] leading-none font-normal text-[#111827]">
+            {row.label}
+          </span>
+          <span className="shrink-0 text-[14px] leading-none font-normal text-[#111827] tabular-nums">
             {row.visitors}
           </span>
         </div>
@@ -200,7 +196,7 @@ function TrafficSourcesCardContent({
   return (
     <>
       <div className={trafficSourcesTabBarClassName}>
-        <div className="flex gap-6">
+        <div className="flex gap-[15px]">
           <SourcesTabButton
             active={activeTab === "referrers"}
             label="Referrers"
@@ -212,12 +208,7 @@ function TrafficSourcesCardContent({
             onClick={() => setActiveTab("utm")}
           />
         </div>
-        <span
-          className={cn(
-            tabButtonClassName,
-            "shrink-0 font-medium text-muted-foreground"
-          )}
-        >
+        <span className="shrink-0 text-[14px] leading-none font-medium text-[#111827]">
           Visitors
         </span>
       </div>
@@ -252,12 +243,12 @@ function TrafficSourcesCardBody({
     <Card
       className={cn(
         overviewCardPointerFocusResetClassName,
-        overviewAnalyticCardShellClassName,
+        v2CardShellClassName,
         trafficBreakdownCardShellClassName
       )}
     >
-      <CardHeader className={overviewAnalyticCardHeaderClassName}>
-        <CardTitle className={overviewSectionHeadingClassName}>
+      <CardHeader className={cn(v2CardHeaderClassName, "border-b-0")}>
+        <CardTitle className={v2SectionHeadingClassName}>
           Traffic sources
         </CardTitle>
       </CardHeader>

@@ -15,9 +15,13 @@ import {
 } from "@/features/event-tracking/utils/event-tracking-segment-labels"
 import type { OverviewLandingFormType } from "@/features/overview/model/overview"
 import {
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardHeaderClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
+  v2TableBodyCellClassName,
+  v2TableBodyRowClassName,
+  v2TableHeaderCellClassName,
+  v2TableHeaderRowClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import { overviewScaleIn } from "@/features/overview/view/overview-motion"
@@ -48,24 +52,24 @@ function EventTrackingSubmissionTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[280px] border-collapse text-sm">
+      <table className="w-full min-w-[280px] border-collapse text-[14px]">
         <thead>
-          <tr className="border-b border-border">
+          <tr className={v2TableHeaderRowClassName}>
             <th
               scope="col"
-              className="px-5 py-2.5 text-left text-xs font-semibold text-muted-foreground sm:px-6"
+              className={cn(v2TableHeaderCellClassName, "text-left")}
             >
               Date
             </th>
             <th
               scope="col"
-              className="px-5 py-2.5 text-right text-xs font-semibold text-muted-foreground sm:px-6"
+              className={cn(v2TableHeaderCellClassName, "text-right")}
             >
               {columns.formSubmitted}
             </th>
             <th
               scope="col"
-              className="px-5 py-2.5 text-right text-xs font-semibold text-muted-foreground sm:px-6"
+              className={cn(v2TableHeaderCellClassName, "text-right")}
             >
               {columns.share}
             </th>
@@ -76,24 +80,31 @@ function EventTrackingSubmissionTable({
             <tr>
               <td
                 colSpan={3}
-                className="px-5 py-8 text-center text-sm text-muted-foreground sm:px-6"
+                className="px-[22px] py-8 text-center text-sm text-[#4b5563]"
               >
                 {emptyMessage}
               </td>
             </tr>
           ) : (
             rows.map((row) => (
-              <tr
-                key={row.date}
-                className="border-b border-border last:border-b-0"
-              >
-                <td className="px-5 py-3 text-left font-medium text-foreground sm:px-6">
+              <tr key={row.date} className={v2TableBodyRowClassName}>
+                <td className={cn(v2TableBodyCellClassName, "text-left")}>
                   {row.date}
                 </td>
-                <td className="px-5 py-3 text-right font-medium text-foreground tabular-nums sm:px-6">
+                <td
+                  className={cn(
+                    v2TableBodyCellClassName,
+                    "text-right tabular-nums"
+                  )}
+                >
                   {row.formSubmitted}
                 </td>
-                <td className="px-5 py-3 text-right font-medium text-foreground tabular-nums sm:px-6">
+                <td
+                  className={cn(
+                    v2TableBodyCellClassName,
+                    "text-right tabular-nums"
+                  )}
+                >
                   {row.share ?? "—"}
                 </td>
               </tr>
@@ -118,18 +129,18 @@ function EventTrackingSubmissionOverTimeCardBody({
       variants={overviewScaleIn}
       initial={reduceMotion ? false : "hidden"}
       animate="visible"
+      className="h-full"
     >
       <Card
         className={cn(
           overviewCardPointerFocusResetClassName,
-          overviewAnalyticCardShellClassName,
-          eventTrackingDetailCardShellClassName
+          v2CardShellClassName,
+          eventTrackingDetailCardShellClassName,
+          "h-full"
         )}
       >
-        <CardHeader className={overviewAnalyticCardHeaderClassName}>
-          <CardTitle className={overviewSectionHeadingClassName}>
-            {title}
-          </CardTitle>
+        <CardHeader className={cn(v2CardHeaderClassName, "border-b-0")}>
+          <CardTitle className={v2SectionHeadingClassName}>{title}</CardTitle>
         </CardHeader>
         <CardContent className={eventTrackingDetailCardContentClassName}>
           <EventTrackingSubmissionTable

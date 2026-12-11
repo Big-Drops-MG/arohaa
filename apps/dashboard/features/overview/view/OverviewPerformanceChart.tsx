@@ -28,9 +28,9 @@ import type {
 import type { DashboardCustomRange } from "@/features/traffic/model/traffic-range"
 import {
   overviewAnalyticCardContentPaddingClassName,
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardHeaderClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import {
@@ -117,21 +117,21 @@ export function OverviewPerformanceChart({
       <Card
         className={cn(
           overviewCardPointerFocusResetClassName,
-          overviewAnalyticCardShellClassName,
-          "flex h-full flex-col"
+          v2CardShellClassName,
+          "flex h-full min-h-[400px] flex-col"
         )}
       >
         <CardHeader
           className={cn(
-            overviewAnalyticCardHeaderClassName,
-            "flex-row flex-wrap items-center gap-2"
+            v2CardHeaderClassName,
+            "flex-row flex-wrap items-center gap-2 border-b-0 pb-0"
           )}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <CardTitle className={overviewSectionHeadingClassName}>
+            <CardTitle className={v2SectionHeadingClassName}>
               Performance over time
             </CardTitle>
-            <span className="inline-flex max-w-full shrink-0 items-center rounded-full border border-neutral-200 bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-700">
+            <span className="inline-flex max-w-full shrink-0 items-center rounded-full border border-[#dde1e6] bg-[#f8fafc] px-2 py-0.5 text-[11px] font-medium text-[#4b5563]">
               {metricLabel}
             </span>
           </div>

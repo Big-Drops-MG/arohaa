@@ -23,7 +23,7 @@ export function NavbarClock() {
   return (
     <time
       dateTime={now?.toISOString()}
-      className="text-sm font-medium tracking-tight text-foreground tabular-nums"
+      className="hidden text-[16px] font-medium tracking-tight text-[#111827] tabular-nums md:inline"
       aria-live="off"
       aria-label={
         now ? `Current Eastern time ${label}` : "Current Eastern time"

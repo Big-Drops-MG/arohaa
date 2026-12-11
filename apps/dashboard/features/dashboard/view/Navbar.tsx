@@ -66,14 +66,14 @@ export function Navbar({
   }
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-border bg-background">
+    <header className="flex h-20 items-center justify-between border-b border-[#eceded] bg-white">
       <div
         className={cn(
-          "mx-auto flex w-full max-w-[1440px] items-center justify-between",
+          "mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4",
           dashboardPageInsetClassName
         )}
       >
-        <div className="flex min-w-0 items-center gap-6">
+        <div className="flex min-w-0 items-center gap-5">
           <Link
             href="/dashboard"
             className="inline-flex shrink-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -82,9 +82,9 @@ export function Navbar({
             <Image
               src="/main-logo.svg"
               alt="Arohaa brand logo"
-              width={138}
-              height={40}
-              className="h-10 w-auto object-contain"
+              width={130}
+              height={44}
+              className="h-11 w-auto object-contain"
               priority
             />
           </Link>
@@ -92,14 +92,14 @@ export function Navbar({
             <LandingPageProjectDropdown pages={landingPageNavItems} />
           ) : null}
         </div>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-[15px]">
           <NavbarClock />
           <NotificationBell />
           <Popover open={menuOpen} onOpenChange={setMenuOpen}>
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-[12px] rounded-lg px-1.5 py-1 transition-colors outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="Open profile menu"
               >
                 <UserAvatar
@@ -107,12 +107,15 @@ export function Navbar({
                   imageUrl={imageUrl}
                   userId={userId}
                   alt={fullName}
+                  size="nav"
                 />
                 <div className="hidden text-left sm:block">
-                  <p className="text-sm leading-tight font-semibold text-foreground">
+                  <p className="text-[16px] leading-tight font-semibold text-[#111827]">
                     {fullName}
                   </p>
-                  <p className="text-xs text-muted-foreground">{role}</p>
+                  <p className="text-[14px] leading-tight text-[#6b7280]">
+                    {role}
+                  </p>
                 </div>
                 <CircleUserRound
                   className="size-4 text-muted-foreground sm:hidden"

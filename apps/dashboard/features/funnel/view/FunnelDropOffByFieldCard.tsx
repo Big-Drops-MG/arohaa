@@ -11,9 +11,13 @@ import {
 import type { FunnelFieldDropOff } from "@/features/funnel/model/funnel"
 import { parseTrafficNumericValue } from "@/features/traffic/utils/sort-traffic-table-rows"
 import {
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardHeaderClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
+  v2TableBodyCellClassName,
+  v2TableBodyRowClassName,
+  v2TableHeaderCellClassName,
+  v2TableHeaderRowClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import { overviewScaleIn } from "@/features/overview/view/overview-motion"
@@ -48,35 +52,35 @@ export function FunnelDropOffByFieldCard({
       <Card
         className={cn(
           overviewCardPointerFocusResetClassName,
-          overviewAnalyticCardShellClassName,
+          v2CardShellClassName,
           trafficBreakdownCardShellClassName
         )}
       >
-        <CardHeader className={overviewAnalyticCardHeaderClassName}>
-          <CardTitle className={overviewSectionHeadingClassName}>
+        <CardHeader className={cn(v2CardHeaderClassName, "border-b-0")}>
+          <CardTitle className={v2SectionHeadingClassName}>
             Form Drop-Off by Field
           </CardTitle>
         </CardHeader>
         <CardContent className={trafficBreakdownCardContentClassName}>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[280px] border-collapse text-sm">
+            <table className="w-full min-w-[280px] border-collapse text-[14px]">
               <thead>
-                <tr className="border-b border-border">
+                <tr className={v2TableHeaderRowClassName}>
                   <th
                     scope="col"
-                    className="px-5 py-2.5 text-left text-xs font-semibold text-muted-foreground sm:px-6"
+                    className={cn(v2TableHeaderCellClassName, "text-left")}
                   >
                     Field Name
                   </th>
                   <th
                     scope="col"
-                    className="px-5 py-2.5 text-right text-xs font-semibold text-muted-foreground sm:px-6"
+                    className={cn(v2TableHeaderCellClassName, "text-right")}
                   >
                     Drop-offs
                   </th>
                   <th
                     scope="col"
-                    className="px-5 py-2.5 text-right text-xs font-semibold text-muted-foreground sm:px-6"
+                    className={cn(v2TableHeaderCellClassName, "text-right")}
                   >
                     % Drop
                   </th>
@@ -87,24 +91,31 @@ export function FunnelDropOffByFieldCard({
                   <tr>
                     <td
                       colSpan={3}
-                      className="px-5 py-8 text-center text-sm text-muted-foreground sm:px-6"
+                      className="px-[22px] py-8 text-center text-sm text-[#4b5563]"
                     >
                       {emptyMessage}
                     </td>
                   </tr>
                 ) : (
                   rows.map((row) => (
-                    <tr
-                      key={row.fieldName}
-                      className="border-b border-border last:border-b-0"
-                    >
-                      <td className="px-5 py-3 text-left font-medium text-foreground sm:px-6">
+                    <tr key={row.fieldName} className={v2TableBodyRowClassName}>
+                      <td className={cn(v2TableBodyCellClassName, "text-left")}>
                         {row.fieldName}
                       </td>
-                      <td className="px-5 py-3 text-right font-medium text-foreground tabular-nums sm:px-6">
+                      <td
+                        className={cn(
+                          v2TableBodyCellClassName,
+                          "text-right tabular-nums"
+                        )}
+                      >
                         {row.dropOffs}
                       </td>
-                      <td className="px-5 py-3 text-right font-medium text-foreground tabular-nums sm:px-6">
+                      <td
+                        className={cn(
+                          v2TableBodyCellClassName,
+                          "text-right tabular-nums"
+                        )}
+                      >
                         {row.dropPercent}
                       </td>
                     </tr>

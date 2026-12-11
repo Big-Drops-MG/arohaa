@@ -1,18 +1,48 @@
 "use client"
 
+import {
+  CalendarCheck,
+  Clock3,
+  MapPin,
+  Monitor,
+  Target,
+  type LucideIcon,
+} from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
-import { cn } from "@workspace/ui/lib/utils"
 import type { SegmentsSummaryKpi } from "@/features/segments/model/segments"
 import {
-  overviewSpring,
   overviewStaggerContainer,
   overviewStaggerItem,
 } from "@/features/overview/view/overview-motion"
+import {
+  V2KpiCard,
+  type V2KpiIconTone,
+} from "@/features/overview/view/V2KpiCard"
 
 type SegmentsSummaryKpiRowProps = {
   kpis: SegmentsSummaryKpi[]
   activeKpiId: string
   onKpiSelect: (id: string) => void
+}
+
+function metaForLabel(label: string): {
+  icon: LucideIcon
+  tone: V2KpiIconTone
+} {
+  const lower = label.toLowerCase()
+  if (lower.includes("region") || lower.includes("city")) {
+    return { icon: MapPin, tone: "blue" }
+  }
+  if (lower.includes("device")) {
+    return { icon: Monitor, tone: "purple" }
+  }
+  if (lower.includes("day")) {
+    return { icon: CalendarCheck, tone: "teal" }
+  }
+  if (lower.includes("time")) {
+    return { icon: Clock3, tone: "amber" }
+  }
+  return { icon: Target, tone: "sky" }
 }
 
 export function SegmentsSummaryKpiRow({
@@ -27,60 +57,30 @@ export function SegmentsSummaryKpiRow({
       variants={overviewStaggerContainer}
       initial={reduceMotion ? false : "hidden"}
       animate="visible"
-      className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+      className={
+        kpis.length <= 4
+          ? "grid grid-cols-1 gap-[10px] sm:grid-cols-2 xl:grid-cols-4"
+          : "grid grid-cols-1 gap-[10px] sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
+      }
     >
       {kpis.map((kpi) => {
-        const active = kpi.label === activeKpiId
+        const meta = metaForLabel(kpi.label)
         return (
-          <motion.button
+          <motion.div
             key={kpi.label}
-            type="button"
             variants={overviewStaggerItem}
-            onClick={() => onKpiSelect(kpi.label)}
-            aria-pressed={active}
-            whileHover={
-              reduceMotion || active
-                ? undefined
-                : { y: -2, transition: overviewSpring }
-            }
-            whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-            className={cn(
-              "relative overflow-hidden rounded-2xl border px-4 py-4 text-left shadow-xs transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              active
-                ? "border-neutral-950 shadow-md"
-                : "border-foreground/10 bg-card hover:border-foreground/20 hover:shadow-sm"
-            )}
+            className="flex"
           >
-            {active ? (
-              <motion.div
-                layoutId="segments-summary-kpi-active"
-                className="absolute inset-0 bg-neutral-950"
-                transition={reduceMotion ? { duration: 0 } : overviewSpring}
-              />
-            ) : null}
-            <div className="relative z-10">
-              <p
-                className={cn(
-                  "text-xs leading-snug font-medium",
-                  active ? "text-white/75" : "text-muted-foreground"
-                )}
-              >
-                {kpi.label}
-              </p>
-              <motion.p
-                key={kpi.value}
-                initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-                className={cn(
-                  "mt-2 font-heading text-xl font-semibold tracking-tight tabular-nums",
-                  active ? "text-white" : "text-foreground"
-                )}
-              >
-                {kpi.value}
-              </motion.p>
-            </div>
-          </motion.button>
+            <V2KpiCard
+              label={kpi.label}
+              value={kpi.value}
+              icon={meta.icon}
+              iconTone={meta.tone}
+              active={kpi.label === activeKpiId}
+              onClick={() => onKpiSelect(kpi.label)}
+              className="min-h-[115px] w-full"
+            />
+          </motion.div>
         )
       })}
     </motion.div>

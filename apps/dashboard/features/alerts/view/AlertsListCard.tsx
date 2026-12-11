@@ -1,7 +1,6 @@
 "use client"
 
 import { useMemo } from "react"
-import { AlertTriangle, Bell, CircleAlert } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { cn } from "@workspace/ui/lib/utils"
 import { AlertSeverityIcon } from "@/features/alerts/view/AlertSeverityIcon"
@@ -25,10 +24,10 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import {
-  overviewAnalyticCardContentPaddingClassName,
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardHeaderClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
+  v2TableBodyRowClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import {
@@ -48,32 +47,29 @@ type AlertsListCardProps = {
 
 const filterTabs: AlertsSeverityFilterValue[] = [
   "all",
+  "error",
   "warning",
   "alert",
-  "error",
 ]
 
-function rowClassName(severity: OverviewAlertSeverity) {
+function rowClassName() {
   return cn(
-    "flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm",
-    severity === "warning" &&
-      "bg-orange-50 text-orange-950 ring-1 ring-orange-200/80",
-    severity === "alert" && "bg-sky-50 text-sky-950 ring-1 ring-sky-200/80",
-    severity === "error" && "bg-red-50 text-red-950 ring-1 ring-red-200/80"
+    v2TableBodyRowClassName,
+    "flex h-[60px] items-center gap-[10px] px-[22px] text-[14px] text-[#111827]"
   )
 }
 
 function RowIcon({ severity }: { severity: OverviewAlertSeverity }) {
   return (
-    <AlertSeverityIcon severity={severity} className="mt-0.5 size-4 shrink-0" />
+    <AlertSeverityIcon severity={severity} className="size-[18px] shrink-0" />
   )
 }
 
 const tabsListClassName =
-  "h-auto w-auto shrink-0 flex-wrap justify-end gap-1 border-0 bg-transparent p-0"
+  "grid h-auto min-h-[44px] w-full grid-cols-2 gap-[6px] rounded-none border-y border-[#dce5f0] bg-[#f2f5fa] px-[8px] py-[6px] sm:grid-cols-4"
 
 const tabsTriggerClassName =
-  "h-7 gap-1 rounded-md border-0 px-2 py-1 text-xs font-medium transition-colors data-[state=active]:bg-muted data-[state=active]:shadow-none"
+  "h-full w-full justify-center rounded-[4px] border-0 px-[15px] py-[8px] text-[13px] leading-none font-medium text-[#111827] transition-colors data-[state=active]:bg-white data-[state=active]:font-medium data-[state=active]:shadow-[0px_0px_1px_rgba(0,0,0,0.06)]"
 
 function AlertTabPanel({
   items,
@@ -101,7 +97,7 @@ function AlertTabPanel({
       variants={overviewStaggerContainer}
       initial={reduceMotion ? false : "hidden"}
       animate="visible"
-      className="flex flex-col gap-2"
+      className="flex flex-col"
     >
       <AnimatePresence initial={false}>
         {items.map((alert) => (
@@ -112,13 +108,15 @@ function AlertTabPanel({
             initial={reduceMotion ? false : { opacity: 0, x: -6 }}
             animate={{ opacity: 1, x: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, x: 6 }}
-            className={rowClassName(alert.severity)}
+            className={rowClassName()}
           >
             <RowIcon severity={alert.severity} />
-            <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
-              <span className="leading-snug font-medium">{alert.message}</span>
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+              <span className="min-w-0 truncate font-normal text-[#111827]">
+                {alert.message}
+              </span>
               {alert.dateLabel ? (
-                <span className="shrink-0 text-xs tabular-nums opacity-70">
+                <span className="shrink-0 text-[13px] leading-none text-[#4b5563] tabular-nums">
                   {alert.dateLabel}
                 </span>
               ) : null}
@@ -162,7 +160,7 @@ export function AlertsListCard({ items, projectId }: AlertsListCardProps) {
       <Card
         className={cn(
           overviewCardPointerFocusResetClassName,
-          overviewAnalyticCardShellClassName
+          v2CardShellClassName
         )}
       >
         <Tabs
@@ -172,64 +170,26 @@ export function AlertsListCard({ items, projectId }: AlertsListCardProps) {
           }
           className="flex flex-col gap-0"
         >
-          <CardHeader
-            className={cn(
-              overviewAnalyticCardHeaderClassName,
-              "flex-wrap justify-between gap-2 sm:flex-nowrap"
-            )}
-          >
-            <CardTitle
-              className={cn(overviewSectionHeadingClassName, "min-w-0 shrink")}
-            >
-              Alerts
+          <CardHeader className={cn(v2CardHeaderClassName, "border-b-0")}>
+            <CardTitle className={v2SectionHeadingClassName}>
+              Alert Activity
             </CardTitle>
-            <TabsList className={tabsListClassName}>
-              <TabsTrigger
-                value="all"
-                className={tabsTriggerClassName}
-                aria-label={`All alerts, ${items.length}`}
-              >
-                All
-                <span className="tabular-nums">{items.length}</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="warning"
-                className={tabsTriggerClassName}
-                aria-label={`Warnings, ${counts.warning}`}
-              >
-                <AlertTriangle
-                  className="size-3.5 shrink-0 text-orange-600"
-                  aria-hidden
-                />
-                <span className="tabular-nums">{counts.warning}</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="alert"
-                className={tabsTriggerClassName}
-                aria-label={`Alerts, ${counts.alert}`}
-              >
-                <Bell className="size-3.5 shrink-0 text-sky-600" aria-hidden />
-                <span className="tabular-nums">{counts.alert}</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="error"
-                className={tabsTriggerClassName}
-                aria-label={`Errors, ${counts.error}`}
-              >
-                <CircleAlert
-                  className="size-3.5 shrink-0 text-red-600"
-                  aria-hidden
-                />
-                <span className="tabular-nums">{counts.error}</span>
-              </TabsTrigger>
-            </TabsList>
           </CardHeader>
-          <CardContent
-            className={cn(
-              "flex flex-col gap-2",
-              overviewAnalyticCardContentPaddingClassName
-            )}
-          >
+          <TabsList className={tabsListClassName}>
+            <TabsTrigger value="all" className={tabsTriggerClassName}>
+              All Alerts ({items.length})
+            </TabsTrigger>
+            <TabsTrigger value="error" className={tabsTriggerClassName}>
+              Errors ({counts.error})
+            </TabsTrigger>
+            <TabsTrigger value="warning" className={tabsTriggerClassName}>
+              Warnings ({counts.warning})
+            </TabsTrigger>
+            <TabsTrigger value="alert" className={tabsTriggerClassName}>
+              Alerts ({counts.alert})
+            </TabsTrigger>
+          </TabsList>
+          <CardContent className="flex flex-col p-0">
             {filterTabs.map((filter) => (
               <TabsContent
                 key={filter}

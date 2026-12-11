@@ -18,10 +18,9 @@ import {
 } from "@workspace/ui/components/select"
 import { cn } from "@workspace/ui/lib/utils"
 import {
-  overviewAnalyticCardContentPaddingClassName,
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardHeaderClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import {
@@ -124,20 +123,18 @@ export function CohortRetentionSection({ projectId }: Props) {
     <Card
       className={cn(
         overviewCardPointerFocusResetClassName,
-        overviewAnalyticCardShellClassName,
+        v2CardShellClassName,
         trafficBreakdownCardShellClassName
       )}
     >
       <CardHeader
         className={cn(
-          overviewAnalyticCardHeaderClassName,
-          "flex-row flex-wrap items-center justify-between gap-3"
+          v2CardHeaderClassName,
+          "flex-row flex-wrap items-center justify-between gap-3 border-b-0"
         )}
       >
         <div className="flex min-w-0 items-center gap-1.5">
-          <CardTitle className={overviewSectionHeadingClassName}>
-            Retention
-          </CardTitle>
+          <CardTitle className={v2SectionHeadingClassName}>Retention</CardTitle>
           <div className="group relative inline-flex">
             <button
               type="button"
@@ -209,12 +206,7 @@ export function CohortRetentionSection({ projectId }: Props) {
           ) : null}
         </div>
       </CardHeader>
-      <CardContent
-        className={cn(
-          overviewAnalyticCardContentPaddingClassName,
-          "flex min-h-0 flex-col pt-0 pb-4"
-        )}
-      >
+      <CardContent className="flex min-h-0 flex-col p-0 pb-4">
         {error ? (
           <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-8 text-center text-sm text-destructive">
             {error}

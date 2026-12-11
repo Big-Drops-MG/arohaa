@@ -309,16 +309,20 @@ function ProjectDashboardViewInner({
           onValueChange={(value) => setActiveTab(parseProjectTab(value))}
           className="w-full"
         >
-          <div className="w-full border-b border-neutral-200 bg-neutral-50/90">
+          <div className="w-full border-b border-[#eceded] bg-[#f8fafc] pt-[6px]">
             <div
               className={cn(
                 "mx-auto w-full max-w-360",
                 dashboardPageInsetClassName
               )}
             >
-              <TabsList className="h-auto min-h-11 flex-wrap justify-start gap-x-5 gap-y-1 rounded-none border-0 bg-transparent px-0">
+              <TabsList className="h-auto min-h-[55px] flex-wrap justify-start gap-x-1 gap-y-1 rounded-none border-0 bg-transparent px-0">
                 {visibleTabs.map((tab) => (
-                  <TabsTrigger key={tab.value} value={tab.value}>
+                  <TabsTrigger
+                    key={tab.value}
+                    value={tab.value}
+                    className="h-[55px] border-b-[2.5px] border-transparent px-[15px] py-[20px] text-[15px] font-medium text-[#2f3742] hover:text-[#111827] data-[state=active]:border-[#111827] data-[state=active]:text-[16px] data-[state=active]:font-semibold data-[state=active]:text-[#111827]"
+                  >
                     {tab.label}
                   </TabsTrigger>
                 ))}
@@ -334,7 +338,7 @@ function ProjectDashboardViewInner({
             aria-busy={isPending}
           >
             {visibleTabs.map((tab) => (
-              <TabsContent key={tab.value} value={tab.value}>
+              <TabsContent key={tab.value} value={tab.value} className="mt-0">
                 {activeTab !== tab.value ? null : tab.value === "overview" ? (
                   <OverviewDashboard
                     data={overview}

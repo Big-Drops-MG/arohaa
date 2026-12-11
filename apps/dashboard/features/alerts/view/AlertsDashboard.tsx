@@ -5,6 +5,7 @@ import { AlertsDashboardSkeleton } from "@/features/dashboard/view/dashboard-ske
 import { OverviewHeader } from "@/features/overview/view/OverviewHeader"
 import type { AlertsDashboardData } from "@/features/alerts/model/alerts"
 import { AlertsListCard } from "@/features/alerts/view/AlertsListCard"
+import { AlertsSummaryKpiRow } from "@/features/alerts/view/AlertsSummaryKpiRow"
 import { getAlertsEmptyDashboardData } from "@/features/alerts/controller/alerts-empty-data"
 import { useDashboardDateRange } from "@/hooks/use-dashboard-date-range"
 import { useDashboardUtmFilter } from "@/hooks/use-dashboard-utm-filter"
@@ -153,9 +154,13 @@ export function AlertsDashboard({
         <AlertsDashboardSkeleton />
       ) : (
         <div
-          className={cn("transition-opacity", isRefreshing && "opacity-80")}
+          className={cn(
+            "flex flex-col gap-5 transition-opacity",
+            isRefreshing && "opacity-80"
+          )}
           aria-busy={isRefreshing}
         >
+          <AlertsSummaryKpiRow items={dashboardData.items} />
           <AlertsListCard items={dashboardData.items} projectId={projectId} />
         </div>
       )}

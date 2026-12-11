@@ -13,9 +13,9 @@ import { sortTrafficTableRows } from "@/features/traffic/utils/sort-traffic-tabl
 import { TrafficBreakdownTableView } from "@/features/traffic/view/TrafficBreakdownTableView"
 import { TrafficExpandableCard } from "@/features/traffic/view/TrafficExpandableCard"
 import {
-  overviewAnalyticCardHeaderClassName,
-  overviewAnalyticCardShellClassName,
-  overviewSectionHeadingClassName,
+  v2CardHeaderClassName,
+  v2CardShellClassName,
+  v2SectionHeadingClassName,
 } from "@/features/overview/view/overview-card-density"
 import { overviewCardPointerFocusResetClassName } from "@/features/overview/view/overview-focus-styles"
 import { overviewScaleIn } from "@/features/overview/view/overview-motion"
@@ -63,14 +63,12 @@ function SegmentsPerformanceBreakdownCardBody({
       <Card
         className={cn(
           overviewCardPointerFocusResetClassName,
-          overviewAnalyticCardShellClassName,
+          v2CardShellClassName,
           segmentsPerformanceCardShellClassName
         )}
       >
-        <CardHeader className={overviewAnalyticCardHeaderClassName}>
-          <CardTitle className={overviewSectionHeadingClassName}>
-            {title}
-          </CardTitle>
+        <CardHeader className={cn(v2CardHeaderClassName, "border-b-0")}>
+          <CardTitle className={v2SectionHeadingClassName}>{title}</CardTitle>
         </CardHeader>
         <CardContent className={segmentsPerformanceCardContentClassName(size)}>
           <div className="overflow-x-auto">

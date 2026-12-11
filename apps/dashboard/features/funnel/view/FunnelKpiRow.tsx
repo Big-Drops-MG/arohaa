@@ -1,14 +1,35 @@
-import { cn } from "@workspace/ui/lib/utils"
+"use client"
+
+import {
+  FileInput,
+  MousePointerClick,
+  Send,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react"
 import type {
   FunnelKpiMetricId,
   FunnelMetricKpi,
 } from "@/features/funnel/model/funnel"
-import { FunnelTrendBadge } from "@/features/funnel/view/FunnelTrendBadge"
+import {
+  V2KpiCard,
+  type V2KpiIconTone,
+} from "@/features/overview/view/V2KpiCard"
 
 type FunnelKpiRowProps = {
   metrics: FunnelMetricKpi[]
   activeKpiId: FunnelKpiMetricId
   onKpiSelect: (id: FunnelKpiMetricId) => void
+}
+
+const FUNNEL_KPI_ICON_META: Record<
+  FunnelKpiMetricId,
+  { icon: LucideIcon; tone: V2KpiIconTone }
+> = {
+  "landing-page-visits": { icon: UsersRound, tone: "blue" },
+  interactions: { icon: MousePointerClick, tone: "purple" },
+  "form-started": { icon: FileInput, tone: "teal" },
+  "form-submitted": { icon: Send, tone: "amber" },
 }
 
 export function FunnelKpiRow({
@@ -17,47 +38,27 @@ export function FunnelKpiRow({
   onKpiSelect,
 }: FunnelKpiRowProps) {
   return (
-    <div className="grid grid-cols-4 gap-4">
+    <div
+      className={
+        metrics.length <= 3
+          ? "grid grid-cols-1 gap-[10px] sm:grid-cols-3"
+          : "grid grid-cols-1 gap-[10px] sm:grid-cols-2 lg:grid-cols-4"
+      }
+    >
       {metrics.map((metric) => {
-        const active = metric.id === activeKpiId
+        const meta = FUNNEL_KPI_ICON_META[metric.id]
         return (
-          <button
+          <V2KpiCard
             key={metric.id}
-            type="button"
+            label={metric.label}
+            value={metric.value}
+            icon={meta.icon}
+            iconTone={meta.tone}
+            change={metric.change}
+            changeVariant={metric.changeVariant}
+            active={metric.id === activeKpiId}
             onClick={() => onKpiSelect(metric.id)}
-            aria-pressed={active}
-            className={cn(
-              "rounded-[15px] border px-4 py-4 text-left shadow-xs transition-colors outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              active
-                ? "border-black bg-black text-white"
-                : "border-foreground/10 bg-card text-foreground hover:border-neutral-300 hover:bg-neutral-50/80"
-            )}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <p
-                className={cn(
-                  "text-xs font-medium",
-                  active ? "text-white/80" : "text-muted-foreground"
-                )}
-              >
-                {metric.label}
-              </p>
-              {metric.change ? (
-                <FunnelTrendBadge
-                  change={metric.change}
-                  variant={metric.changeVariant}
-                />
-              ) : null}
-            </div>
-            <p
-              className={cn(
-                "mt-2 font-heading text-xl font-semibold tracking-tight tabular-nums",
-                active ? "text-white" : "text-foreground"
-              )}
-            >
-              {metric.value}
-            </p>
-          </button>
+          />
         )
       })}
     </div>

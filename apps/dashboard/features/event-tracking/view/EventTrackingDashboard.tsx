@@ -10,7 +10,7 @@ import type {
 } from "@/features/event-tracking/model/event-tracking"
 import { eventTrackingMetricOrder } from "@/features/event-tracking/model/event-tracking"
 import { EVENT_TRACKING_PREVIEW_ROW_LIMIT } from "@/features/event-tracking/view/event-tracking-card-layout"
-import { EventTrackingKpiPerformanceCard } from "@/features/event-tracking/view/EventTrackingKpiPerformanceCard"
+import { EventActivityOverTimeCard } from "@/features/event-tracking/view/EventActivityOverTimeCard"
 import { EventTrackingKpiRow } from "@/features/event-tracking/view/EventTrackingKpiRow"
 import { EventTrackingServicesCard } from "@/features/event-tracking/view/EventTrackingServicesCard"
 import { EventTrackingSubmissionOverTimeCard } from "@/features/event-tracking/view/EventTrackingSubmissionOverTimeCard"
@@ -27,7 +27,6 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
-import { dashboardGridTwoColClassName } from "@/features/overview/view/overview-card-density"
 import { cn } from "@workspace/ui/lib/utils"
 
 const EVENTS_REFETCH_MS = 60_000
@@ -206,7 +205,7 @@ export function EventTrackingDashboard({
       ) : (
         <div
           className={cn(
-            "flex flex-col gap-4 transition-opacity",
+            "flex flex-col gap-5 transition-opacity",
             isRefreshing && "opacity-80"
           )}
           aria-busy={isRefreshing}
@@ -217,7 +216,13 @@ export function EventTrackingDashboard({
             onKpiSelect={setActiveKpiId}
           />
 
-          <div className={dashboardGridTwoColClassName}>
+          <div
+            className={cn(
+              "grid grid-cols-1 items-stretch gap-5",
+              hasConversionMetrics(dashboardData.formType) &&
+                "lg:grid-cols-2 xl:grid-cols-[1fr_550px]"
+            )}
+          >
             {hasConversionMetrics(dashboardData.formType) ? (
               <EventTrackingSubmissionOverTimeCard
                 formType={dashboardData.formType}
@@ -226,8 +231,9 @@ export function EventTrackingDashboard({
                 previewRowLimit={EVENT_TRACKING_PREVIEW_ROW_LIMIT}
               />
             ) : null}
-            <EventTrackingKpiPerformanceCard
+            <EventActivityOverTimeCard
               formType={dashboardData.formType}
+              rows={dashboardData.submissionRows}
               segments={dashboardData.kpiSegments}
               expandable
             />
