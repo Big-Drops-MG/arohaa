@@ -189,7 +189,7 @@ function buildWinnerCallout(
     if (best && (best.fsrLiftAbs ?? 0) > 0) {
       return `${experimentVariantDisplayLabel(best.variant)} leads vs ${controlLabel} by ${fmtLiftAbs(best.fsrLiftAbs)} ${rateLabel} points (${fmtLiftPct(best.fsrLiftPct)} relative)`
     }
-    return `Control ${controlLabel} is ahead or tied on ${rateLabel}`
+    return `Parent ${controlLabel} is ahead or tied on ${rateLabel}`
   }
 
   let best = rows[0]!
@@ -285,9 +285,9 @@ export function buildExperimentsDashboardData(
           base.fsr = fmtPct(row.fsr)
         }
         if (showLift) {
-          base.fsrLift = row.isControl ? "Control" : fmtLiftAbs(row.fsrLiftAbs)
+          base.fsrLift = row.isControl ? "Parent" : fmtLiftAbs(row.fsrLiftAbs)
           base.visitorsLift = row.isControl
-            ? "Control"
+            ? "Parent"
             : fmtLiftPct(row.visitorsLiftPct)
         }
         return base

@@ -432,7 +432,7 @@ export function SettingsExperimentSection({
                           {experimentVariantDisplayLabel(variant.label)}
                           {variant.isControl ? (
                             <span className="ml-2 text-xs font-normal text-muted-foreground">
-                              Control
+                              Parent
                             </span>
                           ) : null}
                           {variant.isCurrent ? (

@@ -18,6 +18,7 @@ import { AddNewProjectMenu } from "@/features/dashboard/view/AddNewProjectMenu"
 import { LandingPageCard } from "@/features/dashboard/view/LandingPageCard"
 import { LandingPagesBrandSidebar } from "@/features/dashboard/view/LandingPagesBrandSidebar"
 import { dashboardPageInsetClassName } from "@/features/overview/view/overview-card-density"
+import { resolvePreviewLandingPages } from "@/lib/dashboard/local-preview-dummy"
 import { cn } from "@workspace/ui/lib/utils"
 
 /** Keep at/above landing-summary Redis TTL so refreshes can hit cache. */
@@ -75,10 +76,12 @@ export function LandingPagesDashboard({
 
   const pagesWithMetrics = useMemo(
     () =>
-      pages.map((page) => ({
-        ...page,
-        metrics: liveMetricsByPublicId?.[page.publicId] ?? page.metrics,
-      })),
+      resolvePreviewLandingPages(
+        pages.map((page) => ({
+          ...page,
+          metrics: liveMetricsByPublicId?.[page.publicId] ?? page.metrics,
+        }))
+      ),
     [pages, liveMetricsByPublicId]
   )
 

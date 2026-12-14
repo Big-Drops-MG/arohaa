@@ -23,6 +23,7 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
+import { resolvePreviewFunnelData } from "@/lib/dashboard/local-preview-dummy"
 import { cn } from "@workspace/ui/lib/utils"
 
 const FUNNEL_REFETCH_MS = 60_000
@@ -158,12 +159,14 @@ export function FunnelDashboard({
     isActive,
   ])
 
+  const funnelPreview = resolvePreviewFunnelData(projectId, dashboardData)
+
   return (
     <div className="flex flex-col gap-4 pb-6">
       <OverviewHeader
         title="Funnel"
         projectId={projectId}
-        dateRangeOptions={dashboardData.dateRangeOptions}
+        dateRangeOptions={funnelPreview.dateRangeOptions}
         dateRangeId={dateRangeId}
         customRange={customRange}
         onDateRangeChange={setDateRangeId}
@@ -181,16 +184,16 @@ export function FunnelDashboard({
           aria-busy={isRefreshing}
         >
           <FunnelKpiRow
-            metrics={dashboardData.metrics}
+            metrics={funnelPreview.metrics}
             activeKpiId={activeKpiId}
             onKpiSelect={setActiveKpiId}
           />
 
           <FunnelDetailCards
-            formType={dashboardData.formType}
-            hasRedirect={dashboardData.hasRedirect}
-            multiStepSteps={dashboardData.multiStepSteps}
-            dropOffRows={dashboardData.dropOffRows}
+            formType={funnelPreview.formType}
+            hasRedirect={funnelPreview.hasRedirect}
+            multiStepSteps={funnelPreview.multiStepSteps}
+            dropOffRows={funnelPreview.dropOffRows}
           />
         </div>
       )}

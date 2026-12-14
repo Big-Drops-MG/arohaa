@@ -332,7 +332,7 @@ export function ExperimentsSetupCard({
                 </div>
               </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="exp-control">Control variant</Label>
+                <Label htmlFor="exp-control">Parent variant</Label>
                 <Select
                   value={controlLandingPageId || CONTROL_NONE}
                   onValueChange={(value) =>
@@ -341,7 +341,7 @@ export function ExperimentsSetupCard({
                 >
                   <SelectTrigger
                     id="exp-control"
-                    aria-label="Control variant"
+                    aria-label="Parent variant"
                     className={cn(overviewSelectTriggerClassName, "w-full")}
                   >
                     <SelectValue placeholder="None" />
@@ -412,7 +412,7 @@ export function ExperimentsSetupCard({
                           </span>
                           {v.isControl ? (
                             <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-                              Control
+                              Parent
                             </span>
                           ) : null}
                           {v.isCurrent ? (

@@ -23,6 +23,7 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
+import { resolvePreviewTrafficData } from "@/lib/dashboard/local-preview-dummy"
 import { dashboardGridTwoColClassName } from "@/features/overview/view/overview-card-density"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -163,12 +164,14 @@ export function TrafficDashboard({
     isActive,
   ])
 
+  const previewData = resolvePreviewTrafficData(projectId, dashboardData)
+
   return (
     <div className="flex flex-col gap-4 pb-6">
       <OverviewHeader
         title="Traffic"
         projectId={projectId}
-        dateRangeOptions={dashboardData.dateRangeOptions}
+        dateRangeOptions={previewData.dateRangeOptions}
         dateRangeId={dateRangeId}
         customRange={customRange}
         onDateRangeChange={setDateRangeId}
@@ -186,7 +189,7 @@ export function TrafficDashboard({
           aria-busy={isRefreshing}
         >
           <TrafficKpiRow
-            kpis={dashboardData.kpis}
+            kpis={previewData.kpis}
             activeKpiId={activeKpiId}
             onKpiSelect={setActiveKpiId}
           />
@@ -195,14 +198,14 @@ export function TrafficDashboard({
             <div className={dashboardGridTwoColClassName}>
               {showSection("time") ? (
                 <TrafficDataTableCard
-                  section={dashboardData.trafficByTime}
+                  section={previewData.trafficByTime}
                   expandable
                   previewRowLimit={TRAFFIC_PREVIEW_ROW_LIMIT}
                 />
               ) : null}
               {showSection("location") ? (
                 <TrafficDataTableCard
-                  section={dashboardData.trafficByLocation}
+                  section={previewData.trafficByLocation}
                   expandable
                   previewRowLimit={TRAFFIC_PREVIEW_ROW_LIMIT}
                 />
@@ -212,14 +215,14 @@ export function TrafficDashboard({
             <div className={dashboardGridTwoColClassName}>
               {showSection("device") ? (
                 <TrafficDeviceDonutCard
-                  section={dashboardData.trafficByDevice}
+                  section={previewData.trafficByDevice}
                   expandable
                 />
               ) : null}
               {showSection("sources") ? (
                 <TrafficSourcesCard
-                  referrers={dashboardData.referrers}
-                  utmByParam={dashboardData.utmByParam}
+                  referrers={previewData.referrers}
+                  utmByParam={previewData.utmByParam}
                   expandable
                   previewRowLimit={TRAFFIC_PREVIEW_ROW_LIMIT}
                   projectId={projectId}
@@ -231,7 +234,7 @@ export function TrafficDashboard({
               <div className={dashboardGridTwoColClassName}>
                 <div className="lg:col-span-2">
                   <TrafficDataTableCard
-                    section={dashboardData.topPages}
+                    section={previewData.topPages}
                     expandable
                     previewRowLimit={TRAFFIC_PREVIEW_ROW_LIMIT}
                   />

@@ -76,8 +76,8 @@ export function EventTrackingKpiRow({
             <V2KpiCard
               label={kpi.label}
               value={kpi.value}
-              icon={meta.icon}
-              iconTone={meta.tone}
+              icon={meta?.icon}
+              iconTone={meta?.tone}
               change={kpiWithChange.change}
               changeVariant={kpiWithChange.changeVariant}
               active={kpi.id === activeKpiId}

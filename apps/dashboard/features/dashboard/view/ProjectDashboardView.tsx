@@ -316,12 +316,12 @@ function ProjectDashboardViewInner({
                 dashboardPageInsetClassName
               )}
             >
-              <TabsList className="h-auto min-h-[55px] flex-wrap justify-start gap-x-1 gap-y-1 rounded-none border-0 bg-transparent px-0">
+              <TabsList className="h-auto min-h-[55px] flex-wrap justify-start gap-x-1 gap-y-1 rounded-none border-0 bg-transparent px-0 min-[1440px]:flex-nowrap">
                 {visibleTabs.map((tab) => (
                   <TabsTrigger
                     key={tab.value}
                     value={tab.value}
-                    className="h-[55px] border-b-[2.5px] border-transparent px-[15px] py-[20px] text-[15px] font-medium text-[#2f3742] hover:text-[#111827] data-[state=active]:border-[#111827] data-[state=active]:text-[16px] data-[state=active]:font-semibold data-[state=active]:text-[#111827]"
+                    className="h-[55px] border-b-[2.5px] border-transparent px-[15px] py-[20px] text-[15px] font-medium text-[#2f3742] hover:text-[#111827] data-[state=active]:border-[#111827] data-[state=active]:text-[16px] data-[state=active]:font-semibold data-[state=active]:text-[#111827] min-[1440px]:px-[7px]"
                   >
                     {tab.label}
                   </TabsTrigger>

@@ -61,7 +61,7 @@ export function AlertsSummaryKpiRow({ items }: AlertsSummaryKpiRowProps) {
             value={card.value}
             icon={card.icon}
             bareIconClassName={card.iconClass}
-            className="h-[115px] w-full"
+            className="min-h-[115px] w-full"
           />
         </motion.div>
       ))}

@@ -61,69 +61,75 @@ export function V2KpiCard({
   const isNeutral = changeVariant === "neutral"
 
   const inner = (
-    <div className="flex w-full items-start justify-between gap-2">
-      <div className="flex min-w-0 flex-col gap-[20px]">
-        <p className="truncate text-[14px] leading-normal font-medium text-[#4b5563]">
+    <div className="flex w-full min-w-0 flex-col">
+      <div className="flex w-full items-center justify-between gap-2">
+        <p
+          title={label}
+          className="min-w-0 flex-1 truncate text-[14px] leading-[21px] font-medium text-[#4b5563]"
+        >
           {label}
         </p>
-        <div className="flex flex-col gap-[12px]">
-          <p className="font-heading text-[28px] leading-none font-semibold tracking-tight text-[#111827] tabular-nums">
-            {value}
-          </p>
-          {showDelta ? (
-            <div className="flex items-center gap-[4px] text-[12px] leading-[20px] font-medium">
-              <span
-                className={cn(
-                  "inline-flex items-center gap-[3px]",
-                  isNeutral
-                    ? "text-[#4b5563]"
-                    : isNegative
-                      ? "text-[#dc2626]"
-                      : "text-[#15803d]"
-                )}
-              >
-                {!isNeutral ? (
-                  isNegative ? (
-                    <ArrowDown className="size-4 shrink-0" aria-hidden />
-                  ) : (
-                    <TrendingUp className="size-4 shrink-0" aria-hidden />
-                  )
-                ) : null}
-                <span className="tabular-nums">{formatDeltaText(change!)}</span>
-              </span>
-              <span className="text-[#7c8a92]">{comparisonLabel}</span>
-            </div>
+
+        {Icon ? (
+          bareIconClassName ? (
+            <Icon
+              className={cn("size-[18px] shrink-0", bareIconClassName)}
+              aria-hidden
+            />
           ) : (
-            (footer ?? null)
-          )}
-        </div>
+            <span
+              className={cn(
+                "flex size-[24px] shrink-0 items-center justify-center rounded-[5px]",
+                ICON_TONE_CLASS[iconTone]
+              )}
+            >
+              <Icon className="size-[15px]" aria-hidden />
+            </span>
+          )
+        ) : null}
       </div>
 
-      {Icon ? (
-        bareIconClassName ? (
-          <Icon
-            className={cn("size-[18px] shrink-0", bareIconClassName)}
-            aria-hidden
-          />
+      <div className="mt-[20px] flex w-full min-w-0 flex-col gap-[12px]">
+        <p
+          title={value}
+          className="truncate font-heading text-[28px] leading-[1.25] font-semibold tracking-tight text-[#111827] tabular-nums"
+        >
+          {value}
+        </p>
+        {showDelta ? (
+          <div className="flex min-w-0 items-center gap-[4px] text-[12px] leading-[20px] font-medium whitespace-nowrap">
+            <span
+              className={cn(
+                "inline-flex shrink-0 items-center gap-[3px]",
+                isNeutral
+                  ? "text-[#4b5563]"
+                  : isNegative
+                    ? "text-[#dc2626]"
+                    : "text-[#15803d]"
+              )}
+            >
+              {!isNeutral ? (
+                isNegative ? (
+                  <ArrowDown className="size-4 shrink-0" aria-hidden />
+                ) : (
+                  <TrendingUp className="size-4 shrink-0" aria-hidden />
+                )
+              ) : null}
+              <span className="tabular-nums">{formatDeltaText(change!)}</span>
+            </span>
+            <span className="truncate text-[#7c8a92]">{comparisonLabel}</span>
+          </div>
         ) : (
-          <span
-            className={cn(
-              "flex size-[24px] shrink-0 items-center justify-center rounded-[5px]",
-              ICON_TONE_CLASS[iconTone]
-            )}
-          >
-            <Icon className="size-[15px]" aria-hidden />
-          </span>
-        )
-      ) : null}
+          (footer ?? null)
+        )}
+      </div>
     </div>
   )
 
   const shellClassName = cn(
-    "flex flex-col justify-center rounded-[20px] border bg-white p-[20px] text-left transition-[border-color,box-shadow] outline-none",
+    "flex h-full w-full cursor-default flex-col justify-start rounded-[20px] border bg-white p-[20px] text-left transition-[border-color,box-shadow] outline-none",
     active ? "border-[#3b82f6] ring-1 ring-[#3b82f6]/25" : "border-[#dde1e6]",
-    onClick &&
-      "cursor-pointer hover:border-[#cbd5e1] focus-visible:ring-2 focus-visible:ring-[#3b82f6]/40",
+    onClick && "focus-visible:ring-2 focus-visible:ring-[#3b82f6]/40",
     className
   )
 

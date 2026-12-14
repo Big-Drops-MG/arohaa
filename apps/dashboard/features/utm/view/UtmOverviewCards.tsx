@@ -28,7 +28,12 @@ function MetricCard({
   description?: string
 }) {
   return (
-    <Card className={cn(overviewAnalyticCardShellClassName, "min-w-0")}>
+    <Card
+      className={cn(
+        overviewAnalyticCardShellClassName,
+        "flex h-full min-w-0 flex-col"
+      )}
+    >
       <CardHeader className={overviewAnalyticCardHeaderClassName}>
         <CardTitle className="text-sm font-medium text-foreground">
           {title}
@@ -58,7 +63,7 @@ export function UtmOverviewCards({ data }: UtmOverviewCardsProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <MetricCard
           title="Total UTM Params"
           value={stats.total}

@@ -112,7 +112,7 @@ export function overviewKpiLabelsForFormType(
     sessions: "Sessions",
     "page-views": "Page Views",
     "form-submitted": isZip ? "Zip Submits" : "Form Submits",
-    fsr: isZip ? "ZSR (Zip Success Rate)" : "FSR (Form Success Rate)",
+    fsr: isZip ? "ZSR" : "FSR (Form Success Rate)",
     "bounce-rate": "Bounce Rate",
   }
 }

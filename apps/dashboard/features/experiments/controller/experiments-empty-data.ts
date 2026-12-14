@@ -55,8 +55,8 @@ function variantPerformanceFromConfig(
         fsr: "0.0%",
       }
       if (hasControl) {
-        row.fsrLift = variant.isControl ? "Control" : "—"
-        row.visitorsLift = variant.isControl ? "Control" : "—"
+        row.fsrLift = variant.isControl ? "Parent" : "—"
+        row.visitorsLift = variant.isControl ? "Parent" : "—"
       }
       return row
     }
