@@ -27,7 +27,6 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
-import { resolvePreviewEventTrackingData } from "@/lib/dashboard/local-preview-dummy"
 import { cn } from "@workspace/ui/lib/utils"
 
 const EVENTS_REFETCH_MS = 60_000
@@ -189,14 +188,12 @@ export function EventTrackingDashboard({
     isActive,
   ])
 
-  const previewData = resolvePreviewEventTrackingData(projectId, dashboardData)
-
   return (
     <div className="flex flex-col gap-4 pb-6">
       <OverviewHeader
         title="Event Tracking"
         projectId={projectId}
-        dateRangeOptions={previewData.dateRangeOptions}
+        dateRangeOptions={dashboardData.dateRangeOptions}
         dateRangeId={dateRangeId}
         customRange={customRange}
         onDateRangeChange={setDateRangeId}
@@ -214,7 +211,7 @@ export function EventTrackingDashboard({
           aria-busy={isRefreshing}
         >
           <EventTrackingKpiRow
-            kpis={previewData.kpis}
+            kpis={dashboardData.kpis}
             activeKpiId={activeKpiId}
             onKpiSelect={setActiveKpiId}
           />
@@ -222,28 +219,28 @@ export function EventTrackingDashboard({
           <div
             className={cn(
               "grid grid-cols-1 items-stretch gap-5",
-              hasConversionMetrics(previewData.formType) &&
+              hasConversionMetrics(dashboardData.formType) &&
                 "lg:grid-cols-2 xl:grid-cols-[1fr_550px]"
             )}
           >
-            {hasConversionMetrics(previewData.formType) ? (
+            {hasConversionMetrics(dashboardData.formType) ? (
               <EventTrackingSubmissionOverTimeCard
-                formType={previewData.formType}
-                rows={previewData.submissionRows}
+                formType={dashboardData.formType}
+                rows={dashboardData.submissionRows}
                 expandable
                 previewRowLimit={EVENT_TRACKING_PREVIEW_ROW_LIMIT}
               />
             ) : null}
             <EventActivityOverTimeCard
-              formType={previewData.formType}
-              rows={previewData.submissionRows}
-              segments={previewData.kpiSegments}
+              formType={dashboardData.formType}
+              rows={dashboardData.submissionRows}
+              segments={dashboardData.kpiSegments}
               expandable
             />
           </div>
 
-          {hasServiceClickMetrics(previewData.formType) ? (
-            <EventTrackingServicesCard rows={previewData.serviceRows} />
+          {hasServiceClickMetrics(dashboardData.formType) ? (
+            <EventTrackingServicesCard rows={dashboardData.serviceRows} />
           ) : null}
         </div>
       )}

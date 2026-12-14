@@ -57,7 +57,6 @@ import { useDashboardDateRange } from "@/hooks/use-dashboard-date-range"
 import { useDashboardNavigation } from "@/hooks/use-dashboard-navigation"
 import { useDashboardQueryParam } from "@/hooks/use-dashboard-query-param"
 import { useDashboardUtmFilter } from "@/hooks/use-dashboard-utm-filter"
-import { resolvePreviewDataExportData } from "@/lib/dashboard/local-preview-dummy"
 
 function emptyLevel3Data(): IntelligenceCenterPayload {
   return { section: "level3", winners: [], boards: [], actions: [] }
@@ -167,20 +166,12 @@ export function DataLabDashboard({
     setLabSection(mapLegacyInsightSectionToDataLab(insightSection))
   }, [searchParams, setLabSection])
 
-  const previewInitialDataExport = useMemo(
-    () =>
-      initialDataExportLoading
-        ? initialDataExport
-        : resolvePreviewDataExportData(initialDataExport),
-    [initialDataExport, initialDataExportLoading]
-  )
-
   const [exportData, setExportData] = useState<DataExportDashboardData | null>(
-    previewInitialDataExport
+    initialDataExport
   )
   const [exportLoading, setExportLoading] = useState(false)
 
-  const seeded = seedDataLabStats(previewInitialDataExport)
+  const seeded = seedDataLabStats(initialDataExport)
   const [level1Stats, setLevel1Stats] = useState<Level1Stat[]>(
     () => seeded.level1Stats
   )
@@ -196,8 +187,7 @@ export function DataLabDashboard({
   const [statsLoading, setStatsLoading] = useState(
     () =>
       canAccessDataExport &&
-      (initialDataExportLoading ||
-        !hasCompleteDataLabStats(previewInitialDataExport))
+      (initialDataExportLoading || !hasCompleteDataLabStats(initialDataExport))
   )
 
   useEffect(() => {
@@ -207,19 +197,18 @@ export function DataLabDashboard({
       setStatsLoading(true)
       return
     }
-    if (!previewInitialDataExport) {
+    if (!initialDataExport || initialDataExport.analyticsUnavailable) {
       setExportLoading(true)
       setStatsLoading(true)
       return
     }
 
-    const payload = previewInitialDataExport
-    const isLocalPreview = previewInitialDataExport !== initialDataExport
+    const payload = initialDataExport
     const controller = new AbortController()
     let cancelled = false
     setExportData(payload)
     setExportLoading(false)
-    setStatsLoading(!isLocalPreview)
+    setStatsLoading(true)
 
     async function resolveCompleteStats() {
       try {
@@ -230,7 +219,6 @@ export function DataLabDashboard({
           setLevel3Data(completeStats.level3)
           setLeadQuality(completeStats.leadQuality)
           setStatsLoading(false)
-          if (isLocalPreview) return
         }
 
         const refined = await fetchDataLabStatsFromLeadsTable({
@@ -292,10 +280,10 @@ export function DataLabDashboard({
   ])
 
   const cardsLoading =
-    statsLoading || initialDataExportLoading || !previewInitialDataExport
+    statsLoading || initialDataExportLoading || !initialDataExport
   const leadsLoading =
     !exportData &&
-    (exportLoading || initialDataExportLoading || !previewInitialDataExport)
+    (exportLoading || initialDataExportLoading || !initialDataExport)
 
   const handleExportDataChange = useCallback(
     (data: DataExportDashboardData) => {

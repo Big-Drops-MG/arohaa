@@ -45,12 +45,6 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
-import {
-  resolvePreviewFunnelSteps,
-  resolvePreviewOverviewAlerts,
-  resolvePreviewOverviewData,
-  resolvePreviewOverviewDeviceSection,
-} from "@/lib/dashboard/local-preview-dummy"
 
 type OverviewDashboardProps = {
   data: OverviewDashboardData
@@ -304,42 +298,16 @@ export function OverviewDashboard({
     fetchFunnelForRange,
   ])
 
-  const effectiveOverviewData = useMemo(
-    () =>
-      resolvePreviewOverviewData(
-        projectId,
-        overviewData,
-        dateRangeId,
-        customRange
-      ),
-    [projectId, overviewData, dateRangeId, customRange]
-  )
-
-  const effectiveDeviceSection = useMemo(
-    () =>
-      resolvePreviewOverviewDeviceSection(
-        projectId,
-        effectiveOverviewData.formType,
-        deviceSection
-      ),
-    [projectId, effectiveOverviewData.formType, deviceSection]
-  )
-
-  const effectiveAlerts = useMemo(
-    () => resolvePreviewOverviewAlerts(projectId, alerts),
-    [projectId, alerts]
-  )
-
   const chartPoints = useMemo(() => {
     void chartNowNonce
     const fromApi =
-      effectiveOverviewData.kpiSeriesByDateRange?.[dateRangeId]?.[activeKpiId]
+      overviewData.kpiSeriesByDateRange?.[dateRangeId]?.[activeKpiId]
     if (fromApi !== undefined && fromApi.length > 0) {
       return fromApi
     }
     return overviewChartPointsForRange(dateRangeId, new Date(), customRange)
   }, [
-    effectiveOverviewData.kpiSeriesByDateRange,
+    overviewData.kpiSeriesByDateRange,
     dateRangeId,
     activeKpiId,
     chartNowNonce,
@@ -347,26 +315,19 @@ export function OverviewDashboard({
   ])
 
   const kpis = useMemo(
-    () => overviewKpisForDateRange(effectiveOverviewData, dateRangeId),
-    [effectiveOverviewData, dateRangeId]
+    () => overviewKpisForDateRange(overviewData, dateRangeId),
+    [overviewData, dateRangeId]
   )
 
   const activeKpiLabel = useMemo(() => {
-    return overviewKpiLabelsForFormType(effectiveOverviewData.formType)[
-      activeKpiId
-    ]
-  }, [effectiveOverviewData.formType, activeKpiId])
+    return overviewKpiLabelsForFormType(overviewData.formType)[activeKpiId]
+  }, [overviewData.formType, activeKpiId])
 
   const chartKey = `${dateRangeId}-${customRange?.from ?? ""}-${customRange?.to ?? ""}-${activeKpiId}`
   const showSkeleton = isTabLoading || isBlockingLoad
-  const stateMetrics =
-    effectiveOverviewData.kpiByStateByDateRange?.[dateRangeId] ?? []
+  const stateMetrics = overviewData.kpiByStateByDateRange?.[dateRangeId] ?? []
   const fsrKpi = kpis.find((kpi) => kpi.id === "fsr")
   const totalSessions = kpis.find((kpi) => kpi.id === "sessions")?.value ?? "0"
-  const { steps: displayFunnelSteps, isPreview: isPreviewFunnel } = useMemo(
-    () => resolvePreviewFunnelSteps(funnelSteps),
-    [funnelSteps]
-  )
 
   return (
     <motion.div
@@ -429,16 +390,13 @@ export function OverviewDashboard({
                   <DashboardAnalyticCardSkeleton rows={5} className="h-full" />
                 ) : (
                   <OverviewFunnelCard
-                    steps={displayFunnelSteps}
-                    conversionRate={isPreviewFunnel ? undefined : fsrKpi?.value}
-                    conversionChange={isPreviewFunnel ? "+5%" : fsrKpi?.change}
-                    conversionChangeVariant={
-                      isPreviewFunnel ? "positive" : fsrKpi?.changeVariant
-                    }
-                    showConversionHeader={
-                      isPreviewFunnel ||
-                      hasConversionMetrics(overviewData.formType)
-                    }
+                    steps={funnelSteps}
+                    conversionRate={fsrKpi?.value}
+                    conversionChange={fsrKpi?.change}
+                    conversionChangeVariant={fsrKpi?.changeVariant}
+                    showConversionHeader={hasConversionMetrics(
+                      overviewData.formType
+                    )}
                   />
                 )
               ) : (
@@ -469,18 +427,18 @@ export function OverviewDashboard({
             >
               {showSection("traffic") ? (
                 <OverviewSessionsCard
-                  stats={effectiveOverviewData.traffic}
+                  stats={overviewData.traffic}
                   totalSessions={totalSessions}
                 />
               ) : null}
               {showSection("traffic") ? (
                 <OverviewDeviceZsrCard
-                  formType={effectiveOverviewData.formType}
-                  deviceSection={effectiveDeviceSection}
+                  formType={overviewData.formType}
+                  deviceSection={deviceSection}
                 />
               ) : null}
               {showSection("alerts") ? (
-                <OverviewAlertsCard alerts={effectiveAlerts} />
+                <OverviewAlertsCard alerts={alerts} />
               ) : null}
             </motion.div>
           ) : null}

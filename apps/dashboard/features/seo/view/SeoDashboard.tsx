@@ -22,7 +22,6 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
-import { resolvePreviewSeoData } from "@/lib/dashboard/local-preview-dummy"
 import { cn } from "@workspace/ui/lib/utils"
 
 const SEO_REFETCH_MS = 60_000
@@ -190,18 +189,13 @@ export function SeoDashboard({
     }
   }, [customRange, dateRangeId, fetchSeoForRange, isActive, sortBy, sortOrder])
 
-  const previewData = useMemo(
-    () => resolvePreviewSeoData(dashboardData),
-    [dashboardData]
-  )
-
   const sortedRows = useMemo(
-    () => sortSeoRows(previewData.rows, sortBy, sortOrder),
-    [previewData.rows, sortBy, sortOrder]
+    () => sortSeoRows(dashboardData.rows, sortBy, sortOrder),
+    [dashboardData.rows, sortBy, sortOrder]
   )
 
-  const summary = formatSeoSummaryLabel(previewData.summary)
-  const isOrganic = previewData.source === "organic"
+  const summary = formatSeoSummaryLabel(dashboardData.summary)
+  const isOrganic = dashboardData.source === "organic"
 
   const handleSort = (field: SeoSortField) => {
     if (sortBy === field) {
@@ -295,7 +289,7 @@ export function SeoDashboard({
           </div>
 
           <SeoContentPanel
-            items={previewData.content ?? []}
+            items={dashboardData.content ?? []}
             metricLabel={isOrganic ? "Sessions" : "Clicks"}
           />
 
@@ -304,7 +298,7 @@ export function SeoDashboard({
             sortBy={sortBy}
             sortOrder={sortOrder}
             onSort={handleSort}
-            source={previewData.source}
+            source={dashboardData.source}
           />
         </div>
       )}

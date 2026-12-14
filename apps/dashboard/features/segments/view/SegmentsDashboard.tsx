@@ -27,7 +27,6 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
-import { resolvePreviewSegmentsData } from "@/lib/dashboard/local-preview-dummy"
 
 const SEGMENTS_REFETCH_MS = 60_000
 
@@ -212,7 +211,6 @@ export function SegmentsDashboard({
   ])
 
   const showSkeleton = isTabLoading || isBlockingLoad
-  const previewData = resolvePreviewSegmentsData(projectId, dashboardData)
 
   return (
     <div className="flex flex-col gap-4 pb-6">
@@ -257,11 +255,11 @@ export function SegmentsDashboard({
 
             <TabsContent value="all" className="mt-0 flex flex-col gap-5">
               <SegmentsSummaryKpiRow
-                kpis={previewData.summaryKpis}
+                kpis={dashboardData.summaryKpis}
                 activeKpiId={activeKpiId}
                 onKpiSelect={setActiveKpiId}
               />
-              <SegmentsPerformanceCards data={previewData} />
+              <SegmentsPerformanceCards data={dashboardData} />
               <SectionDivider />
               <CohortRetentionSection projectId={projectId} />
               <SectionDivider />
@@ -273,11 +271,11 @@ export function SegmentsDashboard({
               className="mt-0 flex flex-col gap-5"
             >
               <SegmentsSummaryKpiRow
-                kpis={previewData.summaryKpis}
+                kpis={dashboardData.summaryKpis}
                 activeKpiId={activeKpiId}
                 onKpiSelect={setActiveKpiId}
               />
-              <SegmentsPerformanceCards data={previewData} />
+              <SegmentsPerformanceCards data={dashboardData} />
             </TabsContent>
 
             <TabsContent value="cohort" className="mt-0 flex flex-col gap-4">

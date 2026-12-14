@@ -15,7 +15,6 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
-import { resolvePreviewAlertsData } from "@/lib/dashboard/local-preview-dummy"
 import { cn } from "@workspace/ui/lib/utils"
 
 const ALERTS_REFETCH_MS = 60_000
@@ -139,14 +138,12 @@ export function AlertsDashboard({
     isActive,
   ])
 
-  const previewData = resolvePreviewAlertsData(projectId, dashboardData)
-
   return (
     <div className="flex flex-col gap-4 pb-6">
       <OverviewHeader
         title="Alerts"
         projectId={projectId}
-        dateRangeOptions={previewData.dateRangeOptions}
+        dateRangeOptions={dashboardData.dateRangeOptions}
         dateRangeId={dateRangeId}
         customRange={customRange}
         onDateRangeChange={setDateRangeId}
@@ -163,8 +160,8 @@ export function AlertsDashboard({
           )}
           aria-busy={isRefreshing}
         >
-          <AlertsSummaryKpiRow items={previewData.items} />
-          <AlertsListCard items={previewData.items} projectId={projectId} />
+          <AlertsSummaryKpiRow items={dashboardData.items} />
+          <AlertsListCard items={dashboardData.items} projectId={projectId} />
         </div>
       )}
     </div>

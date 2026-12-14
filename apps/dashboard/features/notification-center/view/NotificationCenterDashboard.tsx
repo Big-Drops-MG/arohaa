@@ -53,7 +53,6 @@ import {
 } from "@/features/overview/view/overview-select-styles"
 import { useDashboardDateRange } from "@/hooks/use-dashboard-date-range"
 import { TRAFFIC_DATE_RANGE_OPTIONS } from "@/features/traffic/model/traffic-range"
-import { resolvePreviewNotificationCenterData } from "@/lib/dashboard/local-preview-dummy"
 
 type NotificationCenterDashboardProps = {
   data: NotificationCenterDashboardData
@@ -406,9 +405,7 @@ export function NotificationCenterDashboard({
   projectId,
   isLoading = false,
 }: NotificationCenterDashboardProps) {
-  const [data, setData] = useState(() =>
-    resolvePreviewNotificationCenterData(initial)
-  )
+  const [data, setData] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [innerTab, setInnerTab] = useState<NcInnerTab>("stats")
@@ -425,7 +422,7 @@ export function NotificationCenterDashboard({
   const [statsCampaignId, setStatsCampaignId] = useState("all")
 
   useEffect(() => {
-    setData(resolvePreviewNotificationCenterData(initial))
+    setData(initial)
   }, [initial])
 
   const basePath = useMemo(
@@ -439,7 +436,7 @@ export function NotificationCenterDashboard({
     })
     if (!res.ok) throw new Error(`Refresh failed (${res.status})`)
     const next = (await res.json()) as NotificationCenterDashboardData
-    setData(resolvePreviewNotificationCenterData(next))
+    setData(next)
   }, [basePath])
 
   async function generateVapid(): Promise<boolean> {

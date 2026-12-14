@@ -18,7 +18,6 @@ import {
 import { LighthouseScoreGauge } from "@/features/web-vital/view/LighthouseScoreGauge"
 import { WebVitalsUsaMap } from "@/features/web-vital/view/WebVitalsUsaMap"
 import { OverviewHeader } from "@/features/overview/view/OverviewHeader"
-import { resolvePreviewWebVitalData } from "@/lib/dashboard/local-preview-dummy"
 import { useDashboardDateRange } from "@/hooks/use-dashboard-date-range"
 import { useDashboardUtmFilter } from "@/hooks/use-dashboard-utm-filter"
 import type { AnalyticsFetchMode } from "@/lib/dashboard/analytics-fetch-mode"
@@ -117,11 +116,9 @@ export function WebVitalDashboard({
     utmFilter,
   ])
 
-  const previewData = resolvePreviewWebVitalData(dashboardData)
-
   const deviceRows =
-    previewData.devices.length > 0
-      ? previewData.devices
+    dashboardData.devices.length > 0
+      ? dashboardData.devices
       : WEB_VITAL_EMPTY_DEVICES
 
   return (
@@ -129,7 +126,7 @@ export function WebVitalDashboard({
       <OverviewHeader
         title="Web Vitals"
         projectId={projectId}
-        dateRangeOptions={previewData.dateRangeOptions}
+        dateRangeOptions={dashboardData.dateRangeOptions}
         dateRangeId={dateRangeId}
         customRange={customRange}
         onDateRangeChange={setDateRangeId}
@@ -171,9 +168,9 @@ export function WebVitalDashboard({
           aria-busy={isRefreshing}
         >
           <div className="flex flex-col gap-3">
-            <LighthouseScoreGauge score={previewData.lighthouseScore ?? 0} />
+            <LighthouseScoreGauge score={dashboardData.lighthouseScore ?? 0} />
 
-            {previewData.metrics.map((metric) => (
+            {dashboardData.metrics.map((metric) => (
               <div
                 key={metric.name}
                 className="rounded-xl border border-border bg-white px-4 py-3.5"
@@ -224,7 +221,10 @@ export function WebVitalDashboard({
           </div>
 
           <div className="flex min-w-0 flex-col gap-4">
-            <WebVitalsUsaMap states={previewData.states} className="shrink-0" />
+            <WebVitalsUsaMap
+              states={dashboardData.states}
+              className="shrink-0"
+            />
 
             <div className="flex flex-col rounded-xl border border-border bg-white">
               <div className="shrink-0 border-b border-neutral-100 px-4 py-3">

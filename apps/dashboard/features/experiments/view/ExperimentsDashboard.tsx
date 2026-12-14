@@ -14,7 +14,6 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
-import { resolvePreviewExperimentsData } from "@/lib/dashboard/local-preview-dummy"
 import { cn } from "@workspace/ui/lib/utils"
 
 const EXPERIMENTS_REFETCH_MS = 60_000
@@ -159,14 +158,12 @@ export function ExperimentsDashboard({
     isActive,
   ])
 
-  const previewData = resolvePreviewExperimentsData(projectId, dashboardData)
-
   return (
     <div className="flex flex-col gap-4 pb-6">
       <OverviewHeader
         title="Experiments"
         projectId={projectId}
-        dateRangeOptions={previewData.dateRangeOptions}
+        dateRangeOptions={dashboardData.dateRangeOptions}
         dateRangeId={dateRangeId}
         customRange={customRange}
         onDateRangeChange={setDateRangeId}
@@ -180,7 +177,7 @@ export function ExperimentsDashboard({
           className={cn("transition-opacity", isRefreshing && "opacity-80")}
           aria-busy={isRefreshing}
         >
-          <ExperimentsCards data={previewData} />
+          <ExperimentsCards data={dashboardData} />
         </div>
       )}
     </div>

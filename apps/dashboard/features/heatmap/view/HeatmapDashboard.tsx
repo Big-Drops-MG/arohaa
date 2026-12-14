@@ -41,7 +41,6 @@ import {
   buildAnalyticsApiPath,
   shouldUseInitialTabData,
 } from "@/lib/dashboard/analytics-query"
-import { resolvePreviewHeatmapData } from "@/lib/dashboard/local-preview-dummy"
 
 type HeatmapDashboardProps = {
   data: HeatmapDashboardData
@@ -195,18 +194,17 @@ export function HeatmapDashboard({
     utmFilter,
   ])
 
-  const previewData = resolvePreviewHeatmapData(dashboardData)
-  const pageUrl = canonicalizeHeatmapPageUrl(previewData.pageUrl ?? "")
+  const pageUrl = canonicalizeHeatmapPageUrl(dashboardData.pageUrl ?? "")
   const previewSrc = pageUrl ? heatmapPreviewSrc(pageUrl) || null : null
 
   const hasEvents =
-    previewData.totalEvents > 0 ||
-    previewData.cells.length > 0 ||
-    previewData.points.length > 0 ||
-    previewData.scrollBuckets.length > 0 ||
-    previewData.fields.length > 0
+    dashboardData.totalEvents > 0 ||
+    dashboardData.cells.length > 0 ||
+    dashboardData.points.length > 0 ||
+    dashboardData.scrollBuckets.length > 0 ||
+    dashboardData.fields.length > 0
 
-  const analyticsUnavailable = Boolean(previewData.analyticsUnavailable)
+  const analyticsUnavailable = Boolean(dashboardData.analyticsUnavailable)
 
   const emptyMessage = analyticsUnavailable
     ? "Analytics is unavailable. Heatmap figures below are empty placeholders, not a page with zero clicks."
@@ -231,7 +229,7 @@ export function HeatmapDashboard({
       <OverviewHeader
         title="Heatmap"
         projectId={projectId}
-        dateRangeOptions={previewData.dateRangeOptions}
+        dateRangeOptions={dashboardData.dateRangeOptions}
         dateRangeId={dateRangeId}
         onDateRangeChange={setDateRangeId}
         customRange={customRange}
@@ -348,27 +346,27 @@ export function HeatmapDashboard({
         >
           <div className="relative">
             <HeatmapCanvas
-              mode={mode}
+              mode={dashboardData.mode}
               device={device}
-              cells={previewData.cells}
-              points={previewData.points}
-              scrollBuckets={previewData.scrollBuckets}
-              maxValue={previewData.maxValue}
+              cells={dashboardData.cells}
+              points={dashboardData.points}
+              scrollBuckets={dashboardData.scrollBuckets}
+              maxValue={dashboardData.maxValue}
               opacity={HEATMAP_DEFAULT_OPACITY}
-              backgroundUrl={pageUrl || previewData.pageUrl}
+              backgroundUrl={pageUrl || dashboardData.pageUrl}
               previewSrc={previewSrc}
               emptyState={showEmptyOverlay}
               emptyMessage={emptyMessage}
             />
           </div>
 
-          {mode === "attention" && previewData.sections.length > 0 ? (
+          {mode === "attention" && dashboardData.sections.length > 0 ? (
             <div className="rounded-lg border border-neutral-200 bg-white p-4">
               <h3 className="mb-2 text-sm font-semibold text-neutral-900">
                 Section dwell
               </h3>
               <ul className="divide-y divide-neutral-100 text-sm">
-                {previewData.sections.slice(0, 12).map((section) => (
+                {dashboardData.sections.slice(0, 12).map((section) => (
                   <li
                     key={section.selector}
                     className="flex items-center justify-between gap-4 py-2"
@@ -386,13 +384,13 @@ export function HeatmapDashboard({
             </div>
           ) : null}
 
-          {mode === "form" && previewData.fields.length > 0 ? (
+          {mode === "form" && dashboardData.fields.length > 0 ? (
             <div className="rounded-lg border border-neutral-200 bg-white p-4">
               <h3 className="mb-2 text-sm font-semibold text-neutral-900">
                 Field focus
               </h3>
               <ul className="divide-y divide-neutral-100 text-sm">
-                {previewData.fields.slice(0, 12).map((field) => (
+                {dashboardData.fields.slice(0, 12).map((field) => (
                   <li
                     key={field.fieldName}
                     className="flex items-center justify-between gap-4 py-2"
@@ -411,7 +409,7 @@ export function HeatmapDashboard({
 
           {hasEvents ? (
             <p className="text-xs text-neutral-500">
-              {previewData.totalEvents.toLocaleString()} events in selected
+              {dashboardData.totalEvents.toLocaleString()} events in selected
               range
               {pageUrl ? ` · ${heatmapStepLabel(pageUrl)}` : ""}
             </p>

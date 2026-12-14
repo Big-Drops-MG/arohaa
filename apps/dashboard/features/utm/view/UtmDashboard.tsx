@@ -6,7 +6,6 @@ import type { UtmDashboardData } from "@/features/utm/model/utm"
 import { getUtmEmptyDashboardData } from "@/features/utm/controller/utm-empty-data"
 import { UtmOverviewCards } from "@/features/utm/view/UtmOverviewCards"
 import { UtmParamsColumns } from "@/features/utm/view/UtmParamsColumns"
-import { resolvePreviewUtmData } from "@/lib/dashboard/local-preview-dummy"
 
 type UtmDashboardProps = {
   data: UtmDashboardData
@@ -81,8 +80,7 @@ export function UtmDashboard({
   }, [initialData.brandName, isActive, projectId])
 
   const showSkeleton = isTabLoading || isFetching
-  const previewData = resolvePreviewUtmData(dashboardData)
-  const brandLabel = previewData.brandName.trim() || "this landing page"
+  const brandLabel = dashboardData.brandName.trim() || "this landing page"
 
   return (
     <div className="flex flex-col gap-6 pb-6">
@@ -102,11 +100,11 @@ export function UtmDashboard({
         <UtmDashboardSkeleton />
       ) : (
         <>
-          <UtmOverviewCards data={previewData} />
+          <UtmOverviewCards data={dashboardData} />
 
           <UtmParamsColumns
             projectId={projectId}
-            data={previewData}
+            data={dashboardData}
             readOnly={readOnly}
             onDataChange={(next) => {
               syncedSignatureRef.current = utmDataSignature(next)
