@@ -267,7 +267,7 @@ export async function loadOverviewDashboardData(
   }
 
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 8_000)
+  const timer = setTimeout(() => controller.abort(), 25_000)
 
   try {
     const url = new URL(`${apiBase}/v1/analytics/overview`)
@@ -350,13 +350,6 @@ export async function loadOverviewDashboardDataForApi(
     scopedUtmFilter,
     customRange
   )
-  if (data.analyticsUnavailable) {
-    return {
-      ok: false,
-      status: 503,
-      error: "Analytics temporarily unavailable",
-    }
-  }
   return { ok: true, data }
 }
 

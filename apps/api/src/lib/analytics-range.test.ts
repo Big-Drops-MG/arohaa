@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  insightRangeQueryParams,
   parseAnalyticsCustomRange,
   rangeCacheKey,
+  rangeQueryParams,
   resolveAnalyticsWindow,
 } from './analytics-range.js'
 import {
@@ -123,6 +125,17 @@ describe('resolveAnalyticsWindow', () => {
       addAnalyticsEtDays(startOfAnalyticsEtDay(wed), 1).getTime(),
     )
     expect(window.granularity).toBe('month')
+  })
+
+  it('caps insight lookback for all_time to the trailing 90 days', () => {
+    const window = resolveAnalyticsWindow('all_time', wed, null, null)
+    const insight = insightRangeQueryParams(window)
+    const full = rangeQueryParams(window)
+    expect(insight.range_to).toBe(full.range_to)
+    expect(insight.range_from).not.toBe(full.range_from)
+    const fromMs = Date.parse(insight.range_from.replace(' ', 'T') + 'Z')
+    const toMs = Date.parse(insight.range_to.replace(' ', 'T') + 'Z')
+    expect(toMs - fromMs).toBe(90 * 24 * 60 * 60 * 1000)
   })
 
   it('rejects inverted custom range', () => {

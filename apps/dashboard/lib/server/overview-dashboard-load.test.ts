@@ -92,16 +92,15 @@ describe("loadOverviewDashboardData analytics failures", () => {
     expect(data.analyticsUnavailable).toBe(true)
   })
 
-  it("loadOverviewDashboardDataForApi returns 503 when analytics is unavailable", async () => {
+  it("loadOverviewDashboardDataForApi returns unavailable payload when analytics fails", async () => {
     vi.mocked(fetch).mockRejectedValue(new Error("network down"))
     const { loadOverviewDashboardDataForApi } =
       await import("./overview-dashboard-load")
     const result = await loadOverviewDashboardDataForApi("lp_test", "7d")
-    expect(result).toEqual({
-      ok: false,
-      status: 503,
-      error: "Analytics temporarily unavailable",
-    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.data.analyticsUnavailable).toBe(true)
+    expect(result.data.kpisByDateRange["7d"]?.visitors).toBe("0")
   })
 
   it("does not set analyticsUnavailable on successful overview payload", async () => {

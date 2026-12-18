@@ -151,16 +151,49 @@ export function OverviewDashboard({
     )
 
     void fetch(url, { cache: "no-store", signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (!payload) return
-        setOverviewData(payload as OverviewDashboardData)
+      .then(async (res) => {
+        if (controller.signal.aborted) return
+        if (res.ok) {
+          const payload = (await res.json()) as OverviewDashboardData
+          if (!controller.signal.aborted) setOverviewData(payload)
+          return
+        }
+        setOverviewData((prev) => ({
+          ...prev,
+          analyticsUnavailable: true,
+          kpisByDateRange: {
+            ...prev.kpisByDateRange,
+            [dateRangeId]: prev.kpisByDateRange[dateRangeId] ?? {
+              visitors: "0",
+              sessions: "0",
+              "page-views": "0",
+              "form-submitted": "0",
+              fsr: "0%",
+              "bounce-rate": "0%",
+            },
+          },
+        }))
       })
       .catch((err) => {
         if (controller.signal.aborted) return
         if (process.env.NODE_ENV === "development") {
           console.error("[overview] overview fetch failed", err)
         }
+        setOverviewData((prev) => ({
+          ...prev,
+          analyticsUnavailable: true,
+          kpisByDateRange: {
+            ...prev.kpisByDateRange,
+            [dateRangeId]: prev.kpisByDateRange[dateRangeId] ?? {
+              visitors: "0",
+              sessions: "0",
+              "page-views": "0",
+              "form-submitted": "0",
+              fsr: "0%",
+              "bounce-rate": "0%",
+            },
+          },
+        }))
       })
       .finally(() => {
         if (!controller.signal.aborted) {

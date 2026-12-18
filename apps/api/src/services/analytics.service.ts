@@ -23,6 +23,7 @@ import {
 } from '../lib/analytics-timezone.js'
 import {
   DEFAULT_ANALYTICS_RANGE_ID,
+  insightRangeQueryParams,
   previousRangeFilter,
   previousRangeQueryParams,
   rangeCacheKey,
@@ -547,19 +548,25 @@ export async function getAnalyticsOverview(
   const formType = parseLandingFormType(formTypeRaw)
   const now = new Date()
   const window = await resolveAnalyticsWindowForLanding(rangeId, workspaceId, now, custom)
-  const where = rangeFilter(utmFilter)
+  const insightWhere = rangeFilter(utmFilter)
   const p = {
     wid: workspaceId,
     ...rangeQueryParams(window),
     ...previousRangeQueryParams(window),
     ...utmFilterParams(utmFilter),
   }
-  const cacheKey = `analytics:overview:v9-rollup:${workspaceId}:${formType}:${rangeCacheKey(window, utmFilterCacheKey(utmFilter))}`
+  const insightP = {
+    wid: workspaceId,
+    ...insightRangeQueryParams(window),
+    ...utmFilterParams(utmFilter),
+  }
+  const skipPrevious = window.rangeId === 'all_time'
+  const cacheKey = `analytics:overview:v10-insight-cap:${workspaceId}:${formType}:${rangeCacheKey(window, utmFilterCacheKey(utmFilter))}`
   const cached = await readAnalyticsCache<AnalyticsOverview>(cacheKey)
   if (cached) return cached
 
   const ch = getAnalyticsClickHouseClient()
-  const usStateWhere = `${where}
+  const usStateWhere = `${insightWhere}
           AND state != ''
           AND country IN ('United States', 'USA', 'US')`
 
@@ -573,8 +580,6 @@ export async function getAnalyticsOverview(
     cityRes,
     dowRes,
     engagedRes,
-    prevKpiRes,
-    prevBounceRes,
   ] = await Promise.all([
     ch.query({
       format: 'JSON',
@@ -632,20 +637,20 @@ export async function getAnalyticsOverview(
 
     ch.query({
       format: 'JSON',
-      query_params: p,
+      query_params: insightP,
       query: `
         SELECT city FROM events_raw
-        WHERE ${where} AND city != ''
+        WHERE ${insightWhere} AND city != ''
         GROUP BY city ORDER BY uniqIf(user_id, event_name = 'page_view') DESC LIMIT 1
       `,
     }),
 
     ch.query({
       format: 'JSON',
-      query_params: p,
+      query_params: insightP,
       query: `
         SELECT ${chToDayOfWeek('created_at', 1)} AS dow FROM events_raw
-        WHERE ${where}
+        WHERE ${insightWhere}
         GROUP BY dow
         ORDER BY uniqExactIf(session_id, ${submissionEventSqlPredicate(formType)}) DESC
         LIMIT 1
@@ -654,32 +659,41 @@ export async function getAnalyticsOverview(
 
     ch.query({
       format: 'JSON',
-      query_params: p,
+      query_params: insightP,
       query: `
         SELECT avg(max_engaged) AS avg_sec
         FROM (
           SELECT session_id, max(metric_value) AS max_engaged
           FROM events_raw
-          WHERE ${where}
+          WHERE ${insightWhere}
             AND event_name = 'heartbeat'
             AND metric_name = 'engaged_seconds'
           GROUP BY session_id
         )
       `,
     }),
-
-    ch.query({
-      format: 'JSON',
-      query_params: p,
-      query: overviewKpiQuery(formType, window.granularity, 'previous', utmFilter),
-    }),
-
-    ch.query({
-      format: 'JSON',
-      query_params: p,
-      query: overviewBounceQuery('previous', utmFilter),
-    }),
   ])
+
+  type KR = Record<string, string>
+
+  let prevKd: KR = {}
+  let prevBd: KR = {}
+  if (!skipPrevious) {
+    const [prevKpiRes, prevBounceRes] = await Promise.all([
+      ch.query({
+        format: 'JSON',
+        query_params: p,
+        query: overviewKpiQuery(formType, window.granularity, 'previous', utmFilter),
+      }),
+      ch.query({
+        format: 'JSON',
+        query_params: p,
+        query: overviewBounceQuery('previous', utmFilter),
+      }),
+    ])
+    prevKd = ((await prevKpiRes.json()) as CHJson<KR>).data[0] ?? {}
+    prevBd = ((await prevBounceRes.json()) as CHJson<KR>).data[0] ?? {}
+  }
 
   let stateMetricRows: Array<{
     state: string
@@ -697,7 +711,7 @@ export async function getAnalyticsOverview(
     const [stateMetricsRes, stateBounceRes] = await Promise.all([
       ch.query({
         format: 'JSON',
-        query_params: p,
+        query_params: insightP,
         query: `
           SELECT
             state AS state,
@@ -714,7 +728,7 @@ export async function getAnalyticsOverview(
       }),
       ch.query({
         format: 'JSON',
-        query_params: p,
+        query_params: insightP,
         query: `
           SELECT
             session_state AS state,
@@ -757,8 +771,6 @@ export async function getAnalyticsOverview(
     stateBounceRows = []
   }
 
-  type KR = Record<string, string>
-
   const kd = ((await rangeKpiRes.json()) as CHJson<KR>).data[0] ?? {}
   const bd = ((await bounceRes.json()) as CHJson<KR>).data[0] ?? {}
   const seriesMetricRows =
@@ -780,8 +792,6 @@ export async function getAnalyticsOverview(
   const bounceRate = bouncePct(n(bd.bounces), n(bd.sessions))
   const fsr = fsrPct(formSubmitted, sessions)
 
-  const prevKd = ((await prevKpiRes.json()) as CHJson<KR>).data[0] ?? {}
-  const prevBd = ((await prevBounceRes.json()) as CHJson<KR>).data[0] ?? {}
   const prevVisitors = n(prevKd.visitors)
   const prevSessions = n(prevKd.sessions)
   const prevPageViews = n(prevKd.page_views)
@@ -789,14 +799,23 @@ export async function getAnalyticsOverview(
   const prevBounceRate = bouncePct(n(prevBd.bounces), n(prevBd.sessions))
   const prevFsr = fsrPct(prevFormSubmitted, prevSessions)
 
-  const kpiChanges: Partial<Record<OverviewKpiMetricId, number | null>> = {
-    visitors: computePeriodChangePct(visitors, prevVisitors),
-    sessions: computePeriodChangePct(sessions, prevSessions),
-    'page-views': computePeriodChangePct(pageViews, prevPageViews),
-    'form-submitted': computePeriodChangePct(formSubmitted, prevFormSubmitted),
-    fsr: computePeriodChangePct(fsr, prevFsr),
-    'bounce-rate': computePeriodChangePct(bounceRate, prevBounceRate),
-  }
+  const kpiChanges: Partial<Record<OverviewKpiMetricId, number | null>> = skipPrevious
+    ? {
+        visitors: null,
+        sessions: null,
+        'page-views': null,
+        'form-submitted': null,
+        fsr: null,
+        'bounce-rate': null,
+      }
+    : {
+        visitors: computePeriodChangePct(visitors, prevVisitors),
+        sessions: computePeriodChangePct(sessions, prevSessions),
+        'page-views': computePeriodChangePct(pageViews, prevPageViews),
+        'form-submitted': computePeriodChangePct(formSubmitted, prevFormSubmitted),
+        fsr: computePeriodChangePct(fsr, prevFsr),
+        'bounce-rate': computePeriodChangePct(bounceRate, prevBounceRate),
+      }
 
   const kpiSeries = buildKpiSeries(
     window,

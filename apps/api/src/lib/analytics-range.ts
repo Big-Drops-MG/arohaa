@@ -307,6 +307,29 @@ export function rangeQueryParams(window: AnalyticsWindow): {
   }
 }
 
+/** Max span for events_raw insight/geo scans (city, dow, engaged, map). */
+export const ANALYTICS_INSIGHT_LOOKBACK_MS = 90 * DAY_MS
+
+export function insightRangeQueryParams(window: AnalyticsWindow): {
+  range_from: string
+  range_to: string
+} {
+  const spanMs = window.end.getTime() - window.start.getTime()
+  if (spanMs <= ANALYTICS_INSIGHT_LOOKBACK_MS) {
+    return rangeQueryParams(window)
+  }
+  const start = new Date(
+    Math.max(
+      window.start.getTime(),
+      window.end.getTime() - ANALYTICS_INSIGHT_LOOKBACK_MS,
+    ),
+  )
+  return {
+    range_from: formatClickHouseDateTime(start),
+    range_to: formatClickHouseDateTime(window.end),
+  }
+}
+
 export function previousRangeQueryParams(window: AnalyticsWindow): {
   prev_from: string
   prev_to: string
