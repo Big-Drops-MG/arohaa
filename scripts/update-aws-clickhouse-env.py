@@ -9,9 +9,9 @@ import boto3
 CLUSTER = "arohaa-production"
 SERVICE = "arohaa-api-service-syjf98zg"
 
-CLICKHOUSE_URL = "http://137.184.17.135:8123"
-CLICKHOUSE_USER = "arohaa"
-CLICKHOUSE_PASSWORD = "Arohaa_CH_xK9mP2vL7nQ4wR8"
+CLICKHOUSE_URL = os.environ.get("CLICKHOUSE_URL", "")
+CLICKHOUSE_USER = os.environ.get("CLICKHOUSE_USER", "")
+CLICKHOUSE_PASSWORD = os.environ.get("CLICKHOUSE_PASSWORD", "")
 
 UPDATES = {
     "CLICKHOUSE_URL": CLICKHOUSE_URL,
@@ -21,6 +21,13 @@ UPDATES = {
 
 
 def main() -> None:
+    if not CLICKHOUSE_URL or not CLICKHOUSE_USER or not CLICKHOUSE_PASSWORD:
+        print(
+            "CLICKHOUSE_URL, CLICKHOUSE_USER, and CLICKHOUSE_PASSWORD are required",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     ecs = boto3.client("ecs", region_name=os.environ.get("AWS_REGION", "us-east-1"))
 
     service = ecs.describe_services(cluster=CLUSTER, services=[SERVICE])["services"][0]

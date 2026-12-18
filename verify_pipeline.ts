@@ -5,16 +5,21 @@ import path from 'path';
 import { spawn } from 'child_process';
 import { getEvents } from './packages/database/src/queries/events.ts';
 
-const redis = new Redis('rediss://default:gQAAAAAAATh5AAIgcDEyODViNzc1NTVjZDE0NGM3OGZkNThjM2YyOTUzZDcyYg@open-seahorse-79993.upstash.io:6379');
+dotenv.config({ path: path.join(process.cwd(), '.env') });
+dotenv.config({ path: path.join(process.cwd(), 'apps/dashboard/.env.local') });
+
+const redisUrl = process.env.REDIS_URL;
+const clickhouseUrl = process.env.CLICKHOUSE_URL;
+if (!redisUrl || !clickhouseUrl) {
+  throw new Error('REDIS_URL and CLICKHOUSE_URL are required');
+}
+
+const redis = new Redis(redisUrl);
 const clickhouse = createClient({
-  url: 'https://ffr4i97d24.us-east-1.aws.clickhouse.cloud:8443',
-  username: 'default',
-  password: '9e_BpmsvufWbr',
+  url: clickhouseUrl,
+  username: process.env.CLICKHOUSE_USER || 'default',
+  password: process.env.CLICKHOUSE_PASSWORD || '',
 });
-process.env.REDIS_URL = 'rediss://default:gQAAAAAAATh5AAIgcDEyODViNzc1NTVjZDE0NGM3OGZkNThjM2YyOTUzZDcyYg@open-seahorse-79993.upstash.io:6379';
-process.env.CLICKHOUSE_URL = 'https://ffr4i97d24.us-east-1.aws.clickhouse.cloud:8443';
-process.env.CLICKHOUSE_PASSWORD = '9e_BpmsvufWbr';
-process.env.CLICKHOUSE_USER = 'default';
 
 async function run() {
   const workspaceId = '11111111-1111-1111-1111-111111111111';

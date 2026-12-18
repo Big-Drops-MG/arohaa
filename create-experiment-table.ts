@@ -1,8 +1,12 @@
 import { Client } from 'pg';
 
 async function main() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error('DATABASE_URL is required');
+  }
   const client = new Client({
-    connectionString: "postgresql://neondb_owner:npg_9MjoYIAeJ5NT@ep-icy-king-ans3h5un-pooler.c-6.us-east-1.aws.neon.tech/neondb?sslmode=require"
+    connectionString,
   });
   await client.connect();
   
